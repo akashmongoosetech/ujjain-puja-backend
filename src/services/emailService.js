@@ -1,0 +1,940 @@
+import nodemailer from 'nodemailer';
+import { env } from '../config/env.js';
+
+let cachedTransporter = null;
+
+function isSmtpConfigured() {
+  return Boolean(env.smtpHost && env.smtpUser && env.smtpPass);
+}
+
+function getTransporter() {
+  if (!isSmtpConfigured()) return null;
+  if (!cachedTransporter) {
+    cachedTransporter = nodemailer.createTransport({
+      host: env.smtpHost,
+      port: env.smtpPort,
+      secure: env.smtpSecure,
+      auth: {
+        user: env.smtpUser,
+        pass: env.smtpPass,
+      },
+    });
+  }
+  return cachedTransporter;
+}
+
+function wrapEmailLayout(title, bodyHtml) {
+  return `
+    <div style="font-family: Arial, sans-serif; background:#FFF9F0; padding:24px; color:#35251D;">
+      <div style="max-width:560px; margin:0 auto; background:#FFFFFF; border:1px solid #E5DDD0; border-radius:12px; overflow:hidden;">
+        <div style="background:#701F27; color:#FFFFFF; padding:18px 24px;">
+          <h1 style="margin:0; font-size:20px;">Ujjain Puja</h1>
+        </div>
+        <div style="padding:24px;">
+          <h2 style="margin:0 0 12px; color:#701F27; font-size:18px;">${title}</h2>
+          ${bodyHtml}
+        </div>
+        <div style="padding:14px 24px; background:#FAF7F2; border-top:1px solid #E5DDD0; font-size:12px; color:#665045;">
+          Jai Shri Mahakal · Automated notification from Ujjain Puja
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+export async function sendEmail({ to, subject, html, text }) {
+  const transporter = getTransporter();
+  if (!transporter) {
+    console.warn(`[EMAIL] SMTP not configured — skipped sending "${subject}" to ${to}`);
+    return { delivered: false, reason: 'SMTP_NOT_CONFIGURED' };
+  }
+  try {
+    const info = await transporter.sendMail({
+      from: env.smtpFrom,
+      to,
+      subject,
+      text,
+      html,
+    });
+    return { delivered: true, messageId: info.messageId };
+  } catch (err) {
+    // A misconfigured/unreachable SMTP host must never fail the calling
+    // request (registration, booking, ...) after the DB write succeeded.
+    console.warn(`[EMAIL] send failed for "${subject}" to ${to}: ${err.message}`);
+    return { delivered: false, reason: 'SMTP_SEND_FAILED' };
+  }
+}
+
+export async function sendVerificationOtpEmail({ to, firstName, otp }) {
+  return sendEmail({
+    to,
+    subject: 'Verify Your Email – Ujjain Puja OTP',
+    text: `Namaste ${firstName || 'Devotee'}, your verification OTP is ${otp}. It expires in ${env.otpExpiryMinutes} minutes.`,
+    html: wrapEmailLayout(
+      'Verify Your Email Address',
+      `<p>Namaste ${firstName || 'Devotee'},</p>
+       <p>Use the following 6-digit One-Time Password (OTP) to verify your Ujjain Puja account:</p>
+       <p style="font-size:28px; font-weight:bold; letter-spacing:6px; color:#E87516; margin:16px 0;">${otp}</p>
+       <p>This code expires in <strong>${env.otpExpiryMinutes} minutes</strong>. Never share your OTP with anyone.</p>`
+    ),
+  });
+}
+
+export async function sendPasswordResetEmail({ to, resetUrl }) {
+  return sendEmail({
+    to,
+    subject: 'Password Reset Request – Ujjain Puja',
+    text: `Reset your Ujjain Puja password using this link (valid for 30 minutes): ${resetUrl}`,
+    html: wrapEmailLayout(
+      'Reset Your Password',
+      `<p>We received a request to reset your password. Click the button below within 30 minutes:</p>
+       <p style="margin:20px 0;">
+         <a href="${resetUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           Reset Password
+         </a>
+       </p>
+       <p style="font-size:12px; color:#665045;">If you did not request this, you can safely ignore this email.</p>`
+    ),
+  });
+}
+
+export async function sendBookingConfirmationEmail({ to, booking }) {
+  const safeUserName = escapeHtml(booking.userName);
+  const safeBookingId = escapeHtml(booking.bookingId);
+  const safePujaName = escapeHtml(booking.pujaName);
+  const safePujaModeLabel = escapeHtml(booking.pujaModeLabel);
+  const safePreferredDate = escapeHtml(booking.preferredDate);
+  const safePreferredTime = escapeHtml(booking.preferredTime);
+  const safeStatus = escapeHtml(booking.status);
+  const safeAmount = escapeHtml(booking.amount);
+  return sendEmail({
+    to,
+    subject: `Booking Received: ${booking.bookingId} – Ujjain Puja`,
+    text: `Namaste ${booking.userName}, your booking ${booking.bookingId} for ${booking.pujaName} (${booking.pujaModeLabel}) on ${booking.preferredDate} has been recorded with status ${booking.status}.`,
+    html: wrapEmailLayout(
+      'Booking Confirmation Received',
+      `<p>Namaste ${safeUserName},</p>
+       <p>Your puja booking request has been saved with the following details:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking ID:</strong> ${safeBookingId}</li>
+         <li><strong>Puja:</strong> ${safePujaName}</li>
+         <li><strong>Mode:</strong> ${safePujaModeLabel}</li>
+         <li><strong>Preferred Date:</strong> ${safePreferredDate} (${safePreferredTime})</li>
+         <li><strong>Total Amount:</strong> ₹${safeAmount}</li>
+         <li><strong>Status:</strong> ${safeStatus}</li>
+       </ul>`
+    ),
+  });
+}
+
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export async function sendCustomerQueryConfirmationEmail({ to, queryDoc }) {
+  return sendEmail({
+    to,
+    subject: `Query Received (${queryDoc.referenceId}) – Ujjain Puja`,
+    text: `Namaste ${queryDoc.fullName}, thank you for contacting Ujjain Puja. Your query (${queryDoc.referenceId}) has been received: "${queryDoc.query}". Our team will respond soon.`,
+    html: wrapEmailLayout(
+      'We Received Your Query',
+      `<p>Namaste ${escapeHtml(queryDoc.fullName)},</p>
+       <p>Thank you for reaching out through Poojan Assistant. Your query has been logged with our support team:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Reference ID:</strong> ${escapeHtml(queryDoc.referenceId)}</li>
+         <li><strong>Your Query:</strong> ${escapeHtml(queryDoc.query)}</li>
+         <li><strong>Status:</strong> ${escapeHtml(queryDoc.status)}</li>
+       </ul>
+       <p style="font-size:13px; color:#665045;">Our team will review your message and get back to you shortly.</p>`
+    ),
+  });
+}
+
+export async function sendKundliConfirmationEmail({ to, request, supportPhone, supportEmail }) {
+  return sendEmail({
+    to,
+    subject: `Kundli Request Confirmed (${request.requestId}) – Ujjain Puja`,
+    text: `Namaste ${request.firstName} ${request.lastName}, your payment of ₹${request.amount} INR for Janam Kundli request ${request.requestId} is verified. Status: ${request.requestStatus}. Support: ${supportEmail || env.smtpFrom} ${supportPhone || ''}`.trim(),
+    html: wrapEmailLayout(
+      'Kundli Request Confirmed',
+      `<p>Namaste ${escapeHtml(request.firstName)} ${escapeHtml(request.lastName)},</p>
+       <p>Your Cashfree payment has been verified and your personalized Janam Kundli request is now queued with our team:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Request ID:</strong> ${escapeHtml(request.requestId)}</li>
+         <li><strong>Amount Paid:</strong> ₹${escapeHtml(request.amount)} ${escapeHtml(request.currency || 'INR')}</li>
+         <li><strong>Payment Status:</strong> ${escapeHtml(request.paymentStatus)}</li>
+         <li><strong>Transaction Reference:</strong> ${escapeHtml(request.paymentReference || request.paymentOrderId || '—')}</li>
+         <li><strong>Request Status:</strong> ${escapeHtml(request.requestStatus)}</li>
+       </ul>
+       <p style="font-size:13px; color:#665045;">
+         You can track progress anytime from your Devotee Dashboard under <strong>My Kundli Requests</strong>.
+         For help, contact ${escapeHtml(supportEmail || 'support@ujjainpuja.com')}${supportPhone ? ` or ${escapeHtml(supportPhone)}` : ''}.
+       </p>`
+    ),
+  });
+}
+
+export async function sendKundliStatusUpdateEmail({ to, request, note, supportEmail }) {
+  const deliveredNote =
+    request.requestStatus === 'DELIVERED' && request.deliveryMessage
+      ? `<p><strong>Delivery Note:</strong> ${escapeHtml(request.deliveryMessage)}</p>`
+      : '';
+  return sendEmail({
+    to,
+    subject: `Kundli Update (${request.requestId}): ${request.requestStatus} – Ujjain Puja`,
+    text: `Namaste ${request.firstName}, your Kundli request ${request.requestId} status is now ${request.requestStatus}.${note ? ` Note: ${note}` : ''}`,
+    html: wrapEmailLayout(
+      `Kundli Request ${escapeHtml(request.requestStatus)}`,
+      `<p>Namaste ${escapeHtml(request.firstName)} ${escapeHtml(request.lastName)},</p>
+        <p>Your Janam Kundli request <strong>${escapeHtml(request.requestId)}</strong> has moved to status <strong>${escapeHtml(request.requestStatus)}</strong>.</p>
+        ${note ? `<p style="font-size:13px; color:#35251D;"><strong>Update:</strong> ${escapeHtml(note)}</p>` : ''}
+        ${deliveredNote}
+        <p style="font-size:13px; color:#665045;">Sign in to your dashboard under <strong>My Kundli Requests</strong> to view full details${request.requestStatus === 'DELIVERED' ? ' and access your completed Kundli link' : ''}. Need help? Email ${escapeHtml(supportEmail || 'support@ujjayini-pooja.sosapient.in')}.</p>`
+    ),
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   PUJA BOOKING EMAIL TEMPLATES
+   ══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * User Puja booking confirmation email.
+ */
+export async function sendPujaBookingConfirmationEmail({ to, booking }) {
+  const safeUserName = escapeHtml(booking.userName);
+  const safeBookingId = escapeHtml(booking.bookingId);
+  const safePujaName = escapeHtml(booking.pujaName);
+  const safePackageName = escapeHtml(booking.packageName);
+  const safePreferredDate = escapeHtml(booking.preferredDate);
+  const safePreferredTime = escapeHtml(booking.preferredTime);
+  const safeStatus = escapeHtml(booking.status);
+  const safePaymentStatus = escapeHtml(booking.paymentStatus);
+  const safePaymentMethod = escapeHtml(booking.paymentMethodLabel || booking.paymentMethod);
+  const safeAmount = escapeHtml(String(booking.amount));
+
+  let paymentStatusText = '';
+  let paymentStatusHtml = '';
+  if (booking.paymentStatus === 'PAID') {
+    paymentStatusText = 'Your payment has been verified and confirmed.';
+    paymentStatusHtml = `<p style="color:#15803d; font-weight:bold;">Payment Status: Verified & Paid</p>`;
+  } else if (booking.paymentStatus === 'PAYMENT_DUE' || booking.paymentStatus === 'PENDING') {
+    paymentStatusText = 'Payment is pending. Please complete payment to confirm your booking.';
+    paymentStatusHtml = `<p style="color:#d97706; font-weight:bold;">Payment Status: Pending</p>`;
+  } else if (booking.paymentStatus === 'FAILED') {
+    paymentStatusText = 'Payment failed. Please retry payment.';
+    paymentStatusHtml = `<p style="color:#dc2626; font-weight:bold;">Payment Status: Failed</p>`;
+  }
+
+  const paymentUrl = `${env.siteUrl}/user/bookings`;
+  return sendEmail({
+    to,
+    subject: `Your Puja Booking Confirmation — ${booking.bookingId}`,
+    text: `Namaste ${booking.userName}, your puja booking ${booking.bookingId} for ${booking.pujaName} (${booking.packageName}) on ${booking.preferredDate} at ${booking.preferredTime} has been received. Status: ${booking.status}. Payment: ${booking.paymentStatus}. Amount: ₹${booking.amount}.`,
+    html: wrapEmailLayout(
+      'Puja Booking Confirmation',
+      `<p>Namaste ${safeUserName},</p>
+       <p>Your puja booking has been received with the following details:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking ID:</strong> ${safeBookingId}</li>
+         <li><strong>Puja:</strong> ${safePujaName}</li>
+         <li><strong>Package:</strong> ${safePackageName}</li>
+         <li><strong>Mode:</strong> ${escapeHtml(booking.pujaModeLabel || 'Offline Puja')}</li>
+         <li><strong>Preferred Date:</strong> ${safePreferredDate}</li>
+         <li><strong>Preferred Time:</strong> ${safePreferredTime}</li>
+         <li><strong>Booking Status:</strong> ${safeStatus}</li>
+         <li><strong>Payment Method:</strong> ${safePaymentMethod}</li>
+         ${paymentStatusHtml}
+         <li><strong>Total Amount:</strong> ₹${safeAmount}</li>
+       </ul>
+       ${paymentStatusText ? `<p>${paymentStatusText}</p>` : ''}
+       <p style="margin:20px 0;">
+         <a href="${paymentUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View Booking Details
+         </a>
+       </p>
+       <p style="font-size:12px; color:#665045;">Track your booking anytime from your Devotee Dashboard under <strong>My Bookings</strong>.</p>`
+    ),
+  });
+}
+
+/**
+ * Admin new Puja booking alert email.
+ */
+export async function sendAdminPujaBookingAlertEmail({ to, booking }) {
+  const safeBookingId = escapeHtml(booking.bookingId);
+  const safeUserName = escapeHtml(booking.userName);
+  const safeUserEmail = escapeHtml(booking.devoteeDetails?.email || booking.userEmail || '');
+  const safeUserMobile = escapeHtml(booking.devoteeDetails?.mobile || booking.userMobile || '');
+  const safePujaName = escapeHtml(booking.pujaName);
+  const safePackageName = escapeHtml(booking.packageName);
+  const safePreferredDate = escapeHtml(booking.preferredDate);
+  const safePreferredTime = escapeHtml(booking.preferredTime);
+  const safePaymentMethod = escapeHtml(booking.paymentMethodLabel || booking.paymentMethod);
+  const safePaymentStatus = escapeHtml(booking.paymentStatus);
+  const safeAmount = escapeHtml(String(booking.amount));
+  const adminUrl = `${env.siteUrl}/admin/bookings`;
+
+  return sendEmail({
+    to,
+    subject: `New Puja Booking Received — ${booking.bookingId}`,
+    text: `New puja booking ${booking.bookingId} from ${booking.userName} for ${booking.pujaName}. Date: ${booking.preferredDate} ${booking.preferredTime}. Payment: ${booking.paymentStatus}. Amount: ₹${booking.amount}.`,
+    html: wrapEmailLayout(
+      'New Puja Booking Received',
+      `<p>A new puja booking has been submitted by a devotee:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking ID:</strong> ${safeBookingId}</li>
+         <li><strong>Customer Name:</strong> ${safeUserName}</li>
+         <li><strong>Customer Email:</strong> ${safeUserEmail}</li>
+         <li><strong>Customer Mobile:</strong> ${safeUserMobile}</li>
+         <li><strong>Puja:</strong> ${safePujaName}</li>
+         <li><strong>Package:</strong> ${safePackageName}</li>
+         <li><strong>Mode:</strong> ${escapeHtml(booking.pujaModeLabel || 'Offline Puja')}</li>
+         <li><strong>Preferred Date:</strong> ${safePreferredDate}</li>
+         <li><strong>Preferred Time:</strong> ${safePreferredTime}</li>
+         <li><strong>Payment Method:</strong> ${safePaymentMethod}</li>
+         <li><strong>Payment Status:</strong> ${safePaymentStatus}</li>
+         <li><strong>Total Amount:</strong> ₹${safeAmount}</li>
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${adminUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View in Admin Dashboard
+         </a>
+       </p>`
+    ),
+  });
+}
+
+/**
+ * User Puja booking status update email.
+ */
+export async function sendPujaStatusUpdateEmail({ to, booking, oldStatus, newStatus, note }) {
+  const safeUserName = escapeHtml(booking.userName);
+  const safeBookingId = escapeHtml(booking.bookingId);
+  const safePujaName = escapeHtml(booking.pujaName);
+  const safeNewStatus = escapeHtml(newStatus);
+  const safeOldStatus = escapeHtml(oldStatus || '—');
+  const safePreferredDate = escapeHtml(booking.preferredDate);
+  const safePreferredTime = escapeHtml(booking.preferredTime);
+
+  const statusSubjects = {
+    CONFIRMED: `Your Puja Booking Has Been Confirmed — ${booking.bookingId}`,
+    SCHEDULED: `Your Puja Has Been Scheduled — ${booking.bookingId}`,
+    IN_PROGRESS: `Your Puja Service Is Now In Progress — ${booking.bookingId}`,
+    COMPLETED: `Your Puja Service Has Been Completed — ${booking.bookingId}`,
+    CANCELLED: `Your Puja Booking Has Been Cancelled — ${booking.bookingId}`,
+    PENDING: `Your Puja Booking Status Update — ${booking.bookingId}`,
+    UNDER_REVIEW: `Your Puja Booking Is Under Review — ${booking.bookingId}`,
+    PANDIT_ASSIGNED: `A Pandit Has Been Assigned to Your Puja — ${booking.bookingId}`,
+    PENDING_PAYMENT: `Your Puja Booking Awaits Payment — ${booking.bookingId}`,
+    REJECTED: `Your Puja Booking Has Been Rejected — ${booking.bookingId}`,
+  };
+
+  const subject = statusSubjects[newStatus] || `Your Puja Booking Status Has Been Updated — ${booking.bookingId}`;
+
+  let statusMessage = '';
+  switch (newStatus) {
+    case 'CONFIRMED':
+      statusMessage = `Your puja booking for ${safePujaName} has been confirmed.`;
+      break;
+    case 'SCHEDULED':
+      statusMessage = `Your puja has been scheduled for ${safePreferredDate} at ${safePreferredTime}.`;
+      break;
+    case 'IN_PROGRESS':
+      statusMessage = `Your puja service is currently in progress.`;
+      break;
+    case 'COMPLETED':
+      statusMessage = `Your puja service has been marked as completed.`;
+      break;
+    case 'CANCELLED':
+      statusMessage = `Your puja booking has been cancelled. Please check your booking details or contact support if you need assistance.`;
+      break;
+    case 'PANDIT_ASSIGNED':
+      statusMessage = `A pandit has been assigned to your puja.`;
+      break;
+    case 'REJECTED':
+      statusMessage = `Unfortunately, your puja booking has been rejected. Please contact support for more details.`;
+      break;
+    default:
+      statusMessage = `Your puja booking status has been updated to ${safeNewStatus}.`;
+  }
+
+  return sendEmail({
+    to,
+    subject,
+    text: `Namaste ${booking.userName}, ${statusMessage} Booking ID: ${booking.bookingId}. ${note || ''}`,
+    html: wrapEmailLayout(
+      `Puja Booking Update — ${safeNewStatus}`,
+      `<p>Namaste ${safeUserName},</p>
+       <p>${statusMessage}</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking ID:</strong> ${safeBookingId}</li>
+         <li><strong>Puja:</strong> ${safePujaName}</li>
+         <li><strong>Previous Status:</strong> ${safeOldStatus}</li>
+         <li><strong>New Status:</strong> <strong style="color:#701F27;">${safeNewStatus}</strong></li>
+         <li><strong>Date:</strong> ${safePreferredDate}</li>
+         <li><strong>Time:</strong> ${safePreferredTime}</li>
+       </ul>
+       ${note ? `<p style="font-size:13px; color:#35251D;"><strong>Note:</strong> ${escapeHtml(note)}</p>` : ''}
+       <p style="margin:20px 0;">
+         <a href="${env.siteUrl}/user/bookings" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View Booking Details
+         </a>
+       </p>`
+    ),
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   TAXI BOOKING EMAIL TEMPLATES
+   ══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * User Taxi booking confirmation email.
+ */
+export async function sendTaxiBookingConfirmationEmail({ to, booking }) {
+  const safeBookingRef = escapeHtml(booking.bookingReference);
+  const safeCustomerName = escapeHtml(booking.fullName);
+  const safePickup = escapeHtml(booking.pickupLocation);
+  const safeDrop = escapeHtml(booking.destination);
+  const safeTravelDate = escapeHtml(booking.travelDate);
+  const safePickupTime = escapeHtml(booking.pickupTime);
+  const safeServiceType = escapeHtml(booking.serviceType);
+  const safePassengerCount = escapeHtml(String(booking.passengerCount));
+  const safeStatus = escapeHtml(booking.bookingStatus);
+
+  return sendEmail({
+    to,
+    subject: `Your Taxi Booking Confirmation — ${booking.bookingReference}`,
+    text: `Namaste ${booking.fullName}, your taxi booking ${booking.bookingReference} from ${booking.pickupLocation} to ${booking.destination} on ${booking.travelDate} at ${booking.pickupTime} has been received. Status: ${booking.bookingStatus}.`,
+    html: wrapEmailLayout(
+      'Taxi Booking Confirmation',
+      `<p>Namaste ${safeCustomerName},</p>
+       <p>Your local taxi booking has been received with the following details:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking Reference:</strong> ${safeBookingRef}</li>
+         <li><strong>Service Type:</strong> ${safeServiceType}</li>
+         <li><strong>Pickup Location:</strong> ${safePickup}</li>
+         <li><strong>Destination:</strong> ${safeDrop}</li>
+         <li><strong>Travel Date:</strong> ${safeTravelDate}</li>
+         <li><strong>Pickup Time:</strong> ${safePickupTime}</li>
+         <li><strong>Passengers:</strong> ${safePassengerCount}</li>
+         <li><strong>Status:</strong> ${safeStatus}</li>
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${env.siteUrl}/user/bookings" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View Booking Details
+         </a>
+       </p>
+       <p style="font-size:12px; color:#665045;">Our team will contact you shortly to confirm availability and fare details.</p>`
+    ),
+  });
+}
+
+/**
+ * Admin new Taxi booking alert email.
+ */
+export async function sendAdminTaxiBookingAlertEmail({ to, booking }) {
+  const safeBookingRef = escapeHtml(booking.bookingReference);
+  const safeCustomerName = escapeHtml(booking.fullName);
+  const safeCustomerEmail = escapeHtml(booking.email);
+  const safeCustomerMobile = escapeHtml(booking.mobileNumber);
+  const safePickup = escapeHtml(booking.pickupLocation);
+  const safeDrop = escapeHtml(booking.destination);
+  const safeTravelDate = escapeHtml(booking.travelDate);
+  const safePickupTime = escapeHtml(booking.pickupTime);
+  const safeServiceType = escapeHtml(booking.serviceType);
+  const adminUrl = `${env.siteUrl}/admin/taxi-bookings`;
+
+  return sendEmail({
+    to,
+    subject: `New Taxi Booking Received — ${booking.bookingReference}`,
+    text: `New taxi booking ${booking.bookingReference} from ${booking.fullName}. Route: ${booking.pickupLocation} → ${booking.destination}. Date: ${booking.travelDate} ${booking.pickupTime}.`,
+    html: wrapEmailLayout(
+      'New Taxi Booking Received',
+      `<p>A new local taxi booking has been submitted by a customer:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking Reference:</strong> ${safeBookingRef}</li>
+         <li><strong>Customer Name:</strong> ${safeCustomerName}</li>
+         <li><strong>Customer Email:</strong> ${safeCustomerEmail}</li>
+         <li><strong>Customer Mobile:</strong> ${safeCustomerMobile}</li>
+         <li><strong>Service Type:</strong> ${safeServiceType}</li>
+         <li><strong>Pickup Location:</strong> ${safePickup}</li>
+         <li><strong>Destination:</strong> ${safeDrop}</li>
+         <li><strong>Travel Date:</strong> ${safeTravelDate}</li>
+         <li><strong>Pickup Time:</strong> ${safePickupTime}</li>
+         <li><strong>Passengers:</strong> ${escapeHtml(String(booking.passengerCount))}</li>
+         <li><strong>Status:</strong> ${escapeHtml(booking.bookingStatus)}</li>
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${adminUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View in Admin Dashboard
+         </a>
+       </p>`
+    ),
+  });
+}
+
+/**
+ * User Taxi booking status update email.
+ */
+export async function sendTaxiStatusUpdateEmail({ to, booking, oldStatus, newStatus, note }) {
+  const safeBookingRef = escapeHtml(booking.bookingReference);
+  const safeCustomerName = escapeHtml(booking.fullName);
+  const safeNewStatus = escapeHtml(newStatus);
+  const safeOldStatus = escapeHtml(oldStatus || '—');
+  const safePickup = escapeHtml(booking.pickupLocation);
+  const safeDrop = escapeHtml(booking.destination);
+  const safeTravelDate = escapeHtml(booking.travelDate);
+  const safePickupTime = escapeHtml(booking.pickupTime);
+
+  const statusMessages = {
+    CONFIRMED: `Your taxi booking has been confirmed.`,
+    DRIVER_ASSIGNED: `A driver has been assigned to your taxi booking.`,
+    SCHEDULED: `Your taxi is scheduled for ${safeTravelDate} at ${safePickupTime}.`,
+    IN_PROGRESS: `Your taxi journey is now in progress.`,
+    COMPLETED: `Your taxi journey has been completed.`,
+    CANCELLED: `Your taxi booking has been cancelled.`,
+    CONTACTED: `Our team has contacted you regarding your taxi booking.`,
+    PENDING: `Your taxi booking status has been updated.`,
+  };
+
+  const statusSubjects = {
+    CONFIRMED: `Your Taxi Booking Has Been Confirmed — ${booking.bookingReference}`,
+    DRIVER_ASSIGNED: `Driver Assigned to Your Taxi — ${booking.bookingReference}`,
+    SCHEDULED: `Your Taxi Has Been Scheduled — ${booking.bookingReference}`,
+    IN_PROGRESS: `Your Taxi Journey Is In Progress — ${booking.bookingReference}`,
+    COMPLETED: `Your Taxi Journey Has Been Completed — ${booking.bookingReference}`,
+    CANCELLED: `Your Taxi Booking Has Been Cancelled — ${booking.bookingReference}`,
+    CONTACTED: `Your Taxi Booking Has Been Contacted — ${booking.bookingReference}`,
+    PENDING: `Your Taxi Booking Status Update — ${booking.bookingReference}`,
+  };
+
+  const subject = statusSubjects[newStatus] || `Your Taxi Booking Status Has Been Updated — ${booking.bookingReference}`;
+  const statusMessage = statusMessages[newStatus] || `Your taxi booking status has been updated to ${safeNewStatus}.`;
+
+  return sendEmail({
+    to,
+    subject,
+    text: `Namaste ${booking.fullName}, ${statusMessage} Reference: ${booking.bookingReference}. ${note || ''}`,
+    html: wrapEmailLayout(
+      `Taxi Booking Update — ${safeNewStatus}`,
+      `<p>Namaste ${safeCustomerName},</p>
+       <p>${statusMessage}</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking Reference:</strong> ${safeBookingRef}</li>
+         <li><strong>Pickup:</strong> ${safePickup}</li>
+         <li><strong>Destination:</strong> ${safeDrop}</li>
+         <li><strong>Travel Date:</strong> ${safeTravelDate}</li>
+         <li><strong>Pickup Time:</strong> ${safePickupTime}</li>
+         <li><strong>Previous Status:</strong> ${safeOldStatus}</li>
+         <li><strong>New Status:</strong> <strong style="color:#701F27;">${safeNewStatus}</strong></li>
+       </ul>
+       ${note ? `<p style="font-size:13px; color:#35251D;"><strong>Note:</strong> ${escapeHtml(note)}</p>` : ''}
+       <p style="margin:20px 0;">
+         <a href="${env.siteUrl}/user/bookings" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View Booking Details
+         </a>
+       </p>`
+    ),
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   LONG-DISTANCE CAB EMAIL TEMPLATES
+   ══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * User Long-Distance Cab booking confirmation email.
+ */
+export async function sendLongDistanceCabBookingConfirmationEmail({ to, booking }) {
+  const safeBookingRef = escapeHtml(booking.bookingReference);
+  const safeCustomerName = escapeHtml(booking.fullName);
+  const safePickupCity = escapeHtml(booking.pickupCity);
+  const safeDropCity = escapeHtml(booking.dropCity);
+  const safePickupAddress = escapeHtml(booking.pickupAddress);
+  const safeDropAddress = escapeHtml(booking.dropAddress);
+  const safeJourneyDate = escapeHtml(booking.journeyDate);
+  const safePickupTime = escapeHtml(booking.pickupTime);
+  const safePassengerCount = escapeHtml(String(booking.passengerCount));
+  const safeCabPreference = escapeHtml(booking.cabPreference);
+  const safeStatus = escapeHtml(booking.bookingStatus);
+
+  return sendEmail({
+    to,
+    subject: `Your Long-Distance Cab Booking Confirmation — ${booking.bookingReference}`,
+    text: `Namaste ${booking.fullName}, your long-distance cab booking ${booking.bookingReference} from ${booking.pickupCity} to ${booking.dropCity} on ${booking.journeyDate} at ${booking.pickupTime} has been received. Status: ${booking.bookingStatus}.`,
+    html: wrapEmailLayout(
+      'Long-Distance Cab Booking Confirmation',
+      `<p>Namaste ${safeCustomerName},</p>
+       <p>Your long-distance cab booking has been received with the following details:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking Reference:</strong> ${safeBookingRef}</li>
+         <li><strong>Pickup City:</strong> ${safePickupCity}</li>
+         <li><strong>Drop City:</strong> ${safeDropCity}</li>
+         <li><strong>Pickup Address:</strong> ${safePickupAddress}</li>
+         <li><strong>Drop Address:</strong> ${safeDropAddress}</li>
+         <li><strong>Journey Date:</strong> ${safeJourneyDate}</li>
+         <li><strong>Pickup Time:</strong> ${safePickupTime}</li>
+         <li><strong>Passengers:</strong> ${safePassengerCount}</li>
+         <li><strong>Cab Preference:</strong> ${safeCabPreference}</li>
+         <li><strong>Status:</strong> ${safeStatus}</li>
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${env.siteUrl}/user/bookings" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View Booking Details
+         </a>
+       </p>
+       <p style="font-size:12px; color:#665045;">Our team will contact you shortly to confirm availability and fare details.</p>`
+    ),
+  });
+}
+
+/**
+ * Admin new Long-Distance Cab booking alert email.
+ */
+export async function sendAdminLongDistanceCabBookingAlertEmail({ to, booking }) {
+  const safeBookingRef = escapeHtml(booking.bookingReference);
+  const safeCustomerName = escapeHtml(booking.fullName);
+  const safeCustomerEmail = escapeHtml(booking.email);
+  const safeCustomerMobile = escapeHtml(booking.mobileNumber);
+  const safePickupCity = escapeHtml(booking.pickupCity);
+  const safeDropCity = escapeHtml(booking.dropCity);
+  const safePickupAddress = escapeHtml(booking.pickupAddress);
+  const safeDropAddress = escapeHtml(booking.dropAddress);
+  const safeJourneyDate = escapeHtml(booking.journeyDate);
+  const safePickupTime = escapeHtml(booking.pickupTime);
+  const safeCabPreference = escapeHtml(booking.cabPreference);
+  const adminUrl = `${env.siteUrl}/admin/cab-bookings`;
+
+  return sendEmail({
+    to,
+    subject: `New Long-Distance Cab Booking — ${booking.bookingReference}`,
+    text: `New cab booking ${booking.bookingReference} from ${booking.fullName}. Route: ${booking.pickupCity} → ${booking.dropCity}. Date: ${booking.journeyDate} ${booking.pickupTime}.`,
+    html: wrapEmailLayout(
+      'New Long-Distance Cab Booking Received',
+      `<p>A new long-distance cab booking has been submitted by a customer:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking Reference:</strong> ${safeBookingRef}</li>
+         <li><strong>Customer Name:</strong> ${safeCustomerName}</li>
+         <li><strong>Customer Email:</strong> ${safeCustomerEmail}</li>
+         <li><strong>Customer Mobile:</strong> ${safeCustomerMobile}</li>
+         <li><strong>Pickup City:</strong> ${safePickupCity}</li>
+         <li><strong>Drop City:</strong> ${safeDropCity}</li>
+         <li><strong>Pickup Address:</strong> ${safePickupAddress}</li>
+         <li><strong>Drop Address:</strong> ${safeDropAddress}</li>
+         <li><strong>Journey Date:</strong> ${safeJourneyDate}</li>
+         <li><strong>Pickup Time:</strong> ${safePickupTime}</li>
+         <li><strong>Passengers:</strong> ${escapeHtml(String(booking.passengerCount))}</li>
+         <li><strong>Cab Preference:</strong> ${safeCabPreference}</li>
+         <li><strong>Status:</strong> ${escapeHtml(booking.bookingStatus)}</li>
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${adminUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View in Admin Dashboard
+         </a>
+       </p>`
+    ),
+  });
+}
+
+/**
+ * User Long-Distance Cab booking status update email.
+ */
+export async function sendLongDistanceCabStatusUpdateEmail({ to, booking, oldStatus, newStatus, note }) {
+  const safeBookingRef = escapeHtml(booking.bookingReference);
+  const safeCustomerName = escapeHtml(booking.fullName);
+  const safeNewStatus = escapeHtml(newStatus);
+  const safeOldStatus = escapeHtml(oldStatus || '—');
+  const safePickupCity = escapeHtml(booking.pickupCity);
+  const safeDropCity = escapeHtml(booking.dropCity);
+  const safeJourneyDate = escapeHtml(booking.journeyDate);
+  const safePickupTime = escapeHtml(booking.pickupTime);
+
+  const statusMessages = {
+    CONFIRMED: `Your long-distance cab booking has been confirmed.`,
+    DRIVER_ASSIGNED: `A driver has been assigned to your cab booking.`,
+    SCHEDULED: `Your cab journey is scheduled for ${safeJourneyDate} at ${safePickupTime}.`,
+    IN_PROGRESS: `Your cab journey is now in progress.`,
+    COMPLETED: `Your cab journey has been completed.`,
+    CANCELLED: `Your cab booking has been cancelled.`,
+    CONTACTED: `Our team has contacted you regarding your cab booking.`,
+    PENDING: `Your cab booking status has been updated.`,
+  };
+
+  const statusSubjects = {
+    CONFIRMED: `Your Long-Distance Cab Booking Has Been Confirmed — ${booking.bookingReference}`,
+    DRIVER_ASSIGNED: `Driver Assigned to Your Cab — ${booking.bookingReference}`,
+    SCHEDULED: `Your Long-Distance Cab Has Been Scheduled — ${booking.bookingReference}`,
+    IN_PROGRESS: `Your Cab Journey Is In Progress — ${booking.bookingReference}`,
+    COMPLETED: `Your Cab Journey Has Been Completed — ${booking.bookingReference}`,
+    CANCELLED: `Your Long-Distance Cab Booking Has Been Cancelled — ${booking.bookingReference}`,
+    CONTACTED: `Your Cab Booking Has Been Contacted — ${booking.bookingReference}`,
+    PENDING: `Your Cab Booking Status Update — ${booking.bookingReference}`,
+  };
+
+  const subject = statusSubjects[newStatus] || `Your Long-Distance Cab Booking Status Has Been Updated — ${booking.bookingReference}`;
+  const statusMessage = statusMessages[newStatus] || `Your cab booking status has been updated to ${safeNewStatus}.`;
+
+  return sendEmail({
+    to,
+    subject,
+    text: `Namaste ${booking.fullName}, ${statusMessage} Reference: ${booking.bookingReference}. ${note || ''}`,
+    html: wrapEmailLayout(
+      `Long-Distance Cab Booking Update — ${safeNewStatus}`,
+      `<p>Namaste ${safeCustomerName},</p>
+       <p>${statusMessage}</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking Reference:</strong> ${safeBookingRef}</li>
+         <li><strong>Pickup City:</strong> ${safePickupCity}</li>
+         <li><strong>Drop City:</strong> ${safeDropCity}</li>
+         <li><strong>Journey Date:</strong> ${safeJourneyDate}</li>
+         <li><strong>Pickup Time:</strong> ${safePickupTime}</li>
+         <li><strong>Previous Status:</strong> ${safeOldStatus}</li>
+         <li><strong>New Status:</strong> <strong style="color:#701F27;">${safeNewStatus}</strong></li>
+       </ul>
+       ${note ? `<p style="font-size:13px; color:#35251D;"><strong>Note:</strong> ${escapeHtml(note)}</p>` : ''}
+       <p style="margin:20px 0;">
+         <a href="${env.siteUrl}/user/bookings" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View Booking Details
+         </a>
+       </p>`
+    ),
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   KUNDLI ADMIN ALERT EMAIL
+   ══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * Admin new Kundli request alert email.
+ */
+export async function sendAdminKundliRequestAlertEmail({ to, request }) {
+  const safeRequestId = escapeHtml(request.requestId);
+  const safeFirstName = escapeHtml(request.firstName);
+  const safeLastName = escapeHtml(request.lastName);
+  const safeEmail = escapeHtml(request.userId?.email || '');
+  const safeAmount = escapeHtml(String(request.amount));
+  const safePaymentStatus = escapeHtml(request.paymentStatus);
+  const adminUrl = `${env.siteUrl}/admin/kundli`;
+
+  return sendEmail({
+    to,
+    subject: `New Kundli Making Request Received — ${request.requestId}`,
+    text: `New Kundli request ${request.requestId} from ${request.firstName} ${request.lastName}. Amount: ₹${request.amount}. Payment: ${request.paymentStatus}.`,
+    html: wrapEmailLayout(
+      'New Kundli Making Request Received',
+      `<p>A new Janam Kundli making request has been submitted:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Request ID:</strong> ${safeRequestId}</li>
+         <li><strong>Customer Name:</strong> ${safeFirstName} ${safeLastName}</li>
+         <li><strong>Customer Email:</strong> ${safeEmail}</li>
+         <li><strong>Date of Birth:</strong> ${escapeHtml(request.dateOfBirth)}</li>
+         <li><strong>Birth Time:</strong> ${escapeHtml(request.birthTime)} ${escapeHtml(request.birthTimePeriod)}</li>
+         <li><strong>Place of Birth:</strong> ${escapeHtml(request.placeOfBirth)}</li>
+         <li><strong>Amount:</strong> ₹${safeAmount}</li>
+         <li><strong>Payment Status:</strong> ${safePaymentStatus}</li>
+         <li><strong>Request Status:</strong> ${escapeHtml(request.requestStatus)}</li>
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${adminUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View in Admin Dashboard
+         </a>
+       </p>`
+    ),
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════════════
+   PAYMENT-AWARE EMAIL TEMPLATES
+   These templates are triggered only after Cashfree payment outcome is verified.
+   Never triggered at booking/request creation time.
+   ═════════════════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * Puja Booking - Payment Successful email.
+ * Sent only after verified Cashfree PAID outcome.
+ */
+export async function sendPujaPaymentSuccessEmail({ to, booking, payment }) {
+  const safeUserName = escapeHtml(booking.userName);
+  const safeBookingId = escapeHtml(booking.bookingId);
+  const safePujaName = escapeHtml(booking.pujaName);
+  const safePackageName = escapeHtml(booking.packageName);
+  const safePreferredDate = escapeHtml(booking.preferredDate);
+  const safePreferredTime = escapeHtml(booking.preferredTime);
+  const safeAmount = escapeHtml(String(booking.amount));
+  const safePaymentId = escapeHtml(payment.cfPaymentId || payment.transactionReference || payment.orderId);
+  const safeOrderId = escapeHtml(payment.orderId);
+  const paidAt = payment.paidAt ? new Date(payment.paidAt).toLocaleString() : '';
+  const paymentUrl = `${env.siteUrl}/user/bookings`;
+
+  return sendEmail({
+    to,
+    subject: `Payment Successful – Your Puja Booking is Confirmed — ${booking.bookingId}`,
+    text: `Namaste ${booking.userName}, your payment of ₹${booking.amount} for puja booking ${booking.bookingId} (${booking.pujaName}) has been verified successfully. Booking is now confirmed. Transaction: ${safePaymentId}.`,
+    html: wrapEmailLayout(
+      'Payment Successful – Puja Booking Confirmed',
+      `<p>Namaste ${safeUserName},</p>
+       <p>Your Cashfree payment has been <strong>verified successfully</strong>. Your puja booking is now <strong>confirmed</strong>:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking ID:</strong> ${safeBookingId}</li>
+         <li><strong>Puja:</strong> ${safePujaName}</li>
+         <li><strong>Package:</strong> ${safePackageName}</li>
+         <li><strong>Mode:</strong> ${escapeHtml(booking.pujaModeLabel || 'Offline Puja')}</li>
+         <li><strong>Preferred Date:</strong> ${safePreferredDate}</li>
+         <li><strong>Preferred Time:</strong> ${safePreferredTime}</li>
+         <li><strong>Booking Status:</strong> <strong style="color:#15803d;">Confirmed</strong></li>
+         <li><strong>Payment Status:</strong> <strong style="color:#15803d;">Successful</strong></li>
+         <li><strong>Amount Paid:</strong> ₹${safeAmount}</li>
+         <li><strong>Transaction ID:</strong> ${safePaymentId}</li>
+         <li><strong>Cashfree Order ID:</strong> ${safeOrderId}</li>
+         ${paidAt ? `<li><strong>Paid At:</strong> ${escapeHtml(paidAt)}</li>` : ''}
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${paymentUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View Booking Details
+         </a>
+       </p>
+       <p style="font-size:12px; color:#665045;">Track your booking anytime from your Devotee Dashboard under <strong>My Bookings</strong>.</p>`
+    ),
+  });
+}
+
+/**
+ * Puja Booking - Payment Failed email.
+ * Sent only after verified Cashfree FAILED/CANCELLED outcome.
+ */
+export async function sendPujaPaymentFailedEmail({ to, booking, payment, reason }) {
+  const safeUserName = escapeHtml(booking.userName);
+  const safeBookingId = escapeHtml(booking.bookingId);
+  const safePujaName = escapeHtml(booking.pujaName);
+  const safePackageName = escapeHtml(booking.packageName);
+  const safePreferredDate = escapeHtml(booking.preferredDate);
+  const safePreferredTime = escapeHtml(booking.preferredTime);
+  const safeAmount = escapeHtml(String(booking.amount));
+  const safePaymentId = escapeHtml(payment.cfPaymentId || payment.transactionReference || payment.orderId);
+  const safeOrderId = escapeHtml(payment.orderId);
+  const safeReason = escapeHtml(reason || 'Payment was not completed.');
+  const paymentUrl = `${env.siteUrl}/user/bookings`;
+
+  return sendEmail({
+    to,
+    subject: `Payment Failed – Your Puja Booking — ${booking.bookingId}`,
+    text: `Namaste ${booking.userName}, your payment of ₹${booking.amount} for puja booking ${booking.bookingId} (${booking.pujaName}) has failed. Reason: ${safeReason}. Your booking record exists but payment was unsuccessful.`,
+    html: wrapEmailLayout(
+      'Payment Failed – Puja Booking',
+      `<p>Namaste ${safeUserName},</p>
+       <p>Your Cashfree payment for puja booking <strong>${safeBookingId}</strong> was <strong>not successful</strong>. Your booking record exists, but payment was unsuccessful:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Booking ID:</strong> ${safeBookingId}</li>
+         <li><strong>Puja:</strong> ${safePujaName}</li>
+         <li><strong>Package:</strong> ${safePackageName}</li>
+         <li><strong>Mode:</strong> ${escapeHtml(booking.pujaModeLabel || 'Offline Puja')}</li>
+         <li><strong>Preferred Date:</strong> ${safePreferredDate}</li>
+         <li><strong>Preferred Time:</strong> ${safePreferredTime}</li>
+         <li><strong>Booking Status:</strong> ${escapeHtml(booking.status)}</li>
+         <li><strong>Payment Status:</strong> <strong style="color:#dc2626;">Failed</strong></li>
+         <li><strong>Amount:</strong> ₹${safeAmount}</li>
+         <li><strong>Transaction Reference:</strong> ${safePaymentId}</li>
+         <li><strong>Cashfree Order ID:</strong> ${safeOrderId}</li>
+         <li><strong>Reason:</strong> ${safeReason}</li>
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${paymentUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           View Booking Details
+         </a>
+       </p>
+       <p style="font-size:12px; color:#665045;">You may retry payment from your dashboard, or contact support if you believe this is an error.</p>`
+    ),
+  });
+}
+
+/**
+ * Kundli Request - Payment Successful email.
+ * Sent only after verified Cashfree PAID outcome.
+ */
+export async function sendKundliPaymentSuccessEmail({ to, request, payment }) {
+  const safeFirstName = escapeHtml(request.firstName);
+  const safeLastName = escapeHtml(request.lastName);
+  const safeRequestId = escapeHtml(request.requestId);
+  const safeAmount = escapeHtml(String(request.amount));
+  const safeCurrency = escapeHtml(request.currency || 'INR');
+  const safePaymentId = escapeHtml(payment.cfPaymentId || payment.transactionReference || payment.orderId);
+  const safeOrderId = escapeHtml(payment.orderId);
+  const paidAt = payment.paidAt ? new Date(payment.paidAt).toLocaleString() : '';
+  const requestUrl = `${env.siteUrl}/user/kundli-requests`;
+
+  return sendEmail({
+    to,
+    subject: `Payment Successful – Your Kundli Request is Confirmed — ${request.requestId}`,
+    text: `Namaste ${request.firstName} ${request.lastName}, your payment of ₹${request.amount} INR for Kundli request ${request.requestId} has been verified successfully. Your request is now queued. Transaction: ${safePaymentId}.`,
+    html: wrapEmailLayout(
+      'Payment Successful – Kundli Request Confirmed',
+      `<p>Namaste ${safeFirstName} ${safeLastName},</p>
+       <p>Your Cashfree payment has been <strong>verified successfully</strong>. Your Janam Kundli request is now <strong>queued</strong> with our team:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Request ID:</strong> ${safeRequestId}</li>
+         <li><strong>Amount Paid:</strong> ₹${safeAmount} ${safeCurrency}</li>
+         <li><strong>Payment Status:</strong> <strong style="color:#15803d;">Successful</strong></li>
+         <li><strong>Transaction ID:</strong> ${safePaymentId}</li>
+         <li><strong>Cashfree Order ID:</strong> ${safeOrderId}</li>
+         <li><strong>Request Status:</strong> ${escapeHtml(request.requestStatus)}</li>
+         ${paidAt ? `<li><strong>Paid At:</strong> ${escapeHtml(paidAt)}</li>` : ''}
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${requestUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           Track Request Status
+         </a>
+       </p>
+       <p style="font-size:12px; color:#665045;">You can track progress anytime from your Devotee Dashboard under <strong>My Kundli Requests</strong>.</p>`
+    ),
+  });
+}
+
+/**
+ * Kundli Request - Payment Failed email.
+ * Sent only after verified Cashfree FAILED/CANCELLED outcome.
+ */
+export async function sendKundliPaymentFailedEmail({ to, request, payment, reason }) {
+  const safeFirstName = escapeHtml(request.firstName);
+  const safeLastName = escapeHtml(request.lastName);
+  const safeRequestId = escapeHtml(request.requestId);
+  const safeAmount = escapeHtml(String(request.amount));
+  const safeCurrency = escapeHtml(request.currency || 'INR');
+  const safePaymentId = escapeHtml(payment.cfPaymentId || payment.transactionReference || payment.orderId);
+  const safeOrderId = escapeHtml(payment.orderId);
+  const safeReason = escapeHtml(reason || 'Payment was not completed.');
+  const requestUrl = `${env.siteUrl}/user/kundli-requests`;
+
+  return sendEmail({
+    to,
+    subject: `Payment Failed – Your Kundli Request — ${request.requestId}`,
+    text: `Namaste ${request.firstName} ${request.lastName}, your payment of ₹${request.amount} INR for Kundli request ${request.requestId} has failed. Reason: ${safeReason}. Your request record exists but payment was unsuccessful.`,
+    html: wrapEmailLayout(
+      'Payment Failed – Kundli Request',
+      `<p>Namaste ${safeFirstName} ${safeLastName},</p>
+       <p>Your Cashfree payment for Kundli request <strong>${safeRequestId}</strong> was <strong>not successful</strong>. Your request record exists, but payment was unsuccessful:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Request ID:</strong> ${safeRequestId}</li>
+         <li><strong>Amount:</strong> ₹${safeAmount} ${safeCurrency}</li>
+         <li><strong>Payment Status:</strong> <strong style="color:#dc2626;">Failed</strong></li>
+         <li><strong>Transaction Reference:</strong> ${safePaymentId}</li>
+         <li><strong>Cashfree Order ID:</strong> ${safeOrderId}</li>
+         <li><strong>Request Status:</strong> ${escapeHtml(request.requestStatus)}</li>
+         <li><strong>Reason:</strong> ${safeReason}</li>
+       </ul>
+       <p style="margin:20px 0;">
+         <a href="${requestUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
+           Retry Payment
+         </a>
+       </p>
+       <p style="font-size:12px; color:#665045;">You may retry payment from your dashboard, or contact support if you believe this is an error.</p>`
+    ),
+  });
+}
+

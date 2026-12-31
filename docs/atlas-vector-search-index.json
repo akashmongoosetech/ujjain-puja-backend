@@ -1,0 +1,30 @@
+{
+  "name": "chat_knowledge_vector_index",
+  "type": "vectorSearch",
+  "definition": {
+    "fields": [
+      {
+        "type": "vector",
+        "path": "embedding",
+        "numDimensions": 3072,
+        "similarity": "cosine"
+      },
+      {
+        "type": "filter",
+        "path": "isActive"
+      },
+      {
+        "type": "filter",
+        "path": "sourceType"
+      },
+      {
+        "type": "filter",
+        "path": "embeddingModel"
+      }
+    ]
+  },
+  "_notes": {
+    "gemini-embedding-2": "Set numDimensions to match the exact vector length returned by your configured embedding model (3072 by default for gemini-embedding-2, or 768 if configured with outputDimensionality: 768; 1536 for OpenAI text-embedding-3-small).",
+    "collection": "chatknowledges"
+  }
+}

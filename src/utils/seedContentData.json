@@ -1,0 +1,2853 @@
+{
+  "_note": "Generated Phase 2 from frontend src/data (ALL_PUJAS + PUJA_CATEGORIES) so backend DB, dynamic sitemap and chatbot RAG have real catalogue content. Regenerate when static catalogue changes; long-term source of truth should be MongoDB via admin APIs.",
+  "generatedAt": "2026-12-29T12:42:31.552Z",
+  "categories": [
+    {
+      "slug": "dosh-nivaran-pujas",
+      "name": "Dosh Nivaran Pujas",
+      "sanskritName": "दोष निवारण पूजा",
+      "shortDescription": "Traditional Vedic ceremonies performed in Ujjain to seek harmony from Mangal, Kaal Sarp, Angarak, and combined dosha alignments.",
+      "overview": "Across generations of Hindu tradition, Ujjain has been regarded as a sacred center for dosh nivaran anushthans. Located along the revered Shipra River and home to the ancient Mangalnath Temple, these ceremonies are conducted using prescribed Vedic mantras, sankalp, and havan rituals.",
+      "image": "/src/assets/images/ritual_mangal_havan_1798135645749.jpg",
+      "imageAlt": "Sacred Vedic havan fire ritual performed in Ujjain temple courtyard",
+      "iconKey": "flame",
+      "keyDeities": "Lord Mangalnath, Lord Shiva, Rahu-Ketu",
+      "isActive": true
+    },
+    {
+      "slug": "grah-shanti-pujas",
+      "name": "Grah Shanti Pujas",
+      "sanskritName": "ग्रह शांति पूजा",
+      "shortDescription": "Pacification rituals rooted in Jyotisha and Vedic tradition to invite stillness, clarity, and balanced planetary observance.",
+      "overview": "Grah Shanti rituals honor specific celestial influences described in classical Hindu astrology. Performed with sankalp, kalash sthapan, mantra jaap, and ahuti, these ceremonies emphasize devotion, inner steadiness, and gratitude toward cosmic order.",
+      "image": "/src/assets/images/navgraha_puja_samagri_1798135646672.jpg",
+      "imageAlt": "Traditional brass lamp, copper kalash, and Vedic puja samagri arranged on cream stone",
+      "iconKey": "sun",
+      "keyDeities": "Shani Dev, Mangala, Budha, Brihaspati",
+      "isActive": true
+    },
+    {
+      "slug": "navgraha-pujas",
+      "name": "Navgraha Pujas",
+      "sanskritName": "नवग्रह पूजा",
+      "shortDescription": "Collective worship of the nine celestial bodies with traditional offerings, colored grains, and Vedic recitations.",
+      "overview": "Navgraha Shanti brings all nine planetary deities together in a single structured mandala puja. Traditionally undertaken before significant family milestones, new beginnings, or annual observances, each graha receives specific offerings, flowers, and Vedic hymns.",
+      "image": "/src/assets/images/vedic_pandits_puja_1798135647351.jpg",
+      "imageAlt": "Three experienced Vedic pandits conducting Navgraha chanting inside sandstone pavilion",
+      "iconKey": "orbit",
+      "keyDeities": "Surya, Chandra, Mangal, Budha, Guru, Shukra, Shani, Rahu, Ketu",
+      "isActive": true
+    },
+    {
+      "slug": "shiva-pujas",
+      "name": "Shiva Pujas",
+      "sanskritName": "शिव पूजा एवं अभिषेक",
+      "shortDescription": "Sacred Rudrabhishek, Laghu Rudra, and Mahamrityunjaya recitations honoring the timeless presence of Mahakaleshwar.",
+      "overview": "Ujjain is home to Shri Mahakaleshwar, the revered south-facing (Dakshinamukhi) Jyotirlinga. Shiva rituals in this city carry deep devotional significance, combining Vedic Sri Rudram chants, sacred abhishek dravyas, fresh bilva leaves, and meditative sankalp.",
+      "image": "/src/assets/images/rudrabhishek_shivalinga_1798135646454.jpg",
+      "imageAlt": "Sacred Rudrabhishek milk offering over a black stone Shivalinga adorned with bilva leaves",
+      "iconKey": "droplet",
+      "keyDeities": "Lord Mahakaleshwar (Shiva)",
+      "isActive": true
+    },
+    {
+      "slug": "pitru-pujas",
+      "name": "Pitru Pujas",
+      "sanskritName": "पितृ पूजा एवं तर्पण",
+      "shortDescription": "Reverent ancestral remembrance rituals traditionally offered along the tranquil ghats of the sacred Shipra River.",
+      "overview": "Honoring one’s ancestors (Pitru) is a cherished pillar of Sanatana Dharma. At the historic ghats of Ujjain, families perform Pitra Dosh Shanti, Narayan Nagbali traditions, and tarpan ceremonies with humility, prayer, and charity (daan).",
+      "image": "/src/assets/images/shipra_river_ghat_ujjain_1798135645809.jpg",
+      "imageAlt": "Twilight lamps glowing along the ancient stone ghats of the Shipra River in Ujjain",
+      "iconKey": "waves",
+      "keyDeities": "Pitru Devatas, Lord Vishnu, Lord Shiva",
+      "isActive": true
+    },
+    {
+      "slug": "special-anushthan",
+      "name": "Special Anushthan",
+      "sanskritName": "विशेष अनुष्ठान",
+      "shortDescription": "Dedicated multi-pandit Vedic observances including Maha Mangal, Baglamukhi, and Kaal Bhairav protective prayers.",
+      "overview": "Special anushthans are extended spiritual observances tailored for families seeking deep collective prayer and traditional scripture recitations. Multiple learned pandits coordinate mantra counts, havan offerings, and poorna ahuti in serene temple surroundings.",
+      "image": "/src/assets/images/hero_mahakaleshwar_ujjain_1798135644428.jpg",
+      "imageAlt": "Grand carved sandstone temple complex in Ujjain glowing at sunrise",
+      "iconKey": "sparkles",
+      "keyDeities": "Mahakaleshwar, Kaal Bhairav, Maa Baglamukhi",
+      "isActive": true
+    },
+    {
+      "slug": "daily-special-rituals",
+      "name": "Daily and Special Rituals",
+      "sanskritName": "दैनिक एवं विशेष पूजन",
+      "shortDescription": "Auspicious family ceremonies including Satyanarayan Katha, Sankalp Puja, and seasonal festive worship in Ujjain.",
+      "overview": "For devotees visiting Ujjain on pilgrimage, family celebrations, or auspicious tithis like Purnima and Ekadashi, these approachable rituals bring together traditional storytelling, kalash worship, and prasad distribution for everyone present.",
+      "image": "/src/assets/images/navgraha_puja_samagri_1798135646672.jpg",
+      "imageAlt": "Prepared puja thali with diya, saffron, betel leaves, and fresh marigold flowers",
+      "iconKey": "flower",
+      "keyDeities": "Lord Satyanarayan (Vishnu), Goddess Lakshmi, Lord Ganesha",
+      "isActive": true
+    }
+  ],
+  "pujas": [
+    {
+      "slug": "mangal-dosh-puja",
+      "name": "Mangal Dosh Puja",
+      "sanskritName": "मंगल दोष पूजा",
+      "category": "dosh-nivaran-pujas",
+      "shortDescription": "Traditional Vedic Mars pacification ritual performed near Ujjain’s revered Mangalnath tradition with sankalp and havan.",
+      "intro": "Mangal Dosh Puja is one of Ujjain’s most deeply rooted Vedic ceremonies, performed with devotion to honor Lord Mangala and seek inner balance and harmony within family life.",
+      "image": "/src/assets/images/ritual_mangal_havan_1798135645749.jpg",
+      "imageAlt": "Traditional Mangal Dosh havan fire ceremony with red flowers and copper kalash in Ujjain",
+      "startingPrice": 3100,
+      "duration": "2 – 3 Hours",
+      "popularity": 99,
+      "featured": true,
+      "location": "Near Mangalnath Temple & Shipra Banks, Ujjain",
+      "recommendedDays": "Tuesdays, Angarki Chaturthi & auspicious Shukla Paksha days",
+      "muhuratNote": "Morning hours between sunrise and Abhijit Muhurat are traditionally preferred. Exact auspicious timing is reviewed once you choose a preferred date.",
+      "about": [
+        "In classical Hindu astrology (Jyotisha), Ujjain holds special heritage as the sacred city historically associated with Mangala (Mars). Devotees from across India and abroad travel here to offer prayers when Mars occupies specific houses in a birth chart, commonly referred to as Mangal Dosh or Kuja Dosh.",
+        "Our arrangements bring together learned Vedic pandits who follow authentic scripture-based steps—beginning with Gauri-Ganesh invocation, Punyahavachan, and Navgraha sthapan, followed by Mangal mantra jaap and a dedicated havan offering.",
+        "All rituals are offered respectfully as spiritual observances encouraging steadiness, humility, and family goodwill rather than guaranteed worldly outcomes."
+      ],
+      "significance": "According to Puranic texts such as the Skanda Purana, the sacred soil of Avanti (Ujjain) has long been connected to the worship of Lord Mangala and Lord Shiva. Offering red flowers, copper vessels, and disciplined Vedic chanting in this city is regarded as an especially meaningful expression of reverence.",
+      "whyPerformed": [
+        "To seek calm, emotional balance, and harmonious understanding in personal and family relationships",
+        "As a traditional observance prior to marriage discussions or important life milestones",
+        "To honor Lord Mangala according to ancestral Hindu customs and Jyotisha guidance",
+        "To express gratitude and cultivate patience during demanding phases of life"
+      ],
+      "whoShouldConsider": [
+        "Individuals whose traditional kundali consultation mentions Mangal or Angarak influence",
+        "Families preparing for upcoming matrimonial alliances who wish to observe ancestral customs",
+        "Devotees visiting Ujjain seeking a sincere, guided Vedic ceremony at the Shipra banks"
+      ],
+      "traditionalBenefits": [
+        "Cultivates mental calm, steadiness, and patience according to Vedic traditions",
+        "Honors planetary harmony through sacred fire (Agni) and mantra vibration",
+        "Offers spiritual reassurance and shared family devotion during transitions",
+        "Connects devotees with Ujjain’s unbroken temple heritage and priestly guidance"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Snan & Traditional Attire",
+          "detail": "Devotees arrive freshly bathed; red, saffron, ivory, or yellow traditional attire is customarily worn."
+        },
+        {
+          "title": "Sankalp & Gauri-Ganesh Puja",
+          "detail": "The presiding acharya recites the formal sankalp stating your name, gotra, and devotional intention."
+        },
+        {
+          "title": "Kalash & Navgraha Sthapan",
+          "detail": "Sacred copper kalash and nine-planet mandala are consecrated with flowers, akshat, and hymns."
+        },
+        {
+          "title": "Mangal Mantra Jaap & Abhishek",
+          "detail": "Prescribed Vedic hymns honoring Lord Mangala and Lord Shiva are chanted with rhythmic offerings."
+        },
+        {
+          "title": "Havan & Poorna Ahuti",
+          "detail": "Herbal samagri, black sesame, and pure ghee are offered into the sacred fire culminating in Aarti."
+        },
+        {
+          "title": "Prasad & Blessing",
+          "detail": "Devotees receive sacred tilak, mauli thread, and prasad along with traditional daan guidance."
+        }
+      ],
+      "samagri": [
+        "Copper Kalash with coconut & fresh mango leaves",
+        "Red cloth (vastra), kumkum, sindoor & sandalwood",
+        "Red hibiscus or rose petals & fresh marigold garlands",
+        "Masoor dal (red lentils), jaggery & whole wheat grains",
+        "Pure cow ghee, havan samagri & dried mango wood",
+        "Camphor, incense, brass diya & cotton wicks"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 3100,
+          "pandits": "1 Vedic Pandit",
+          "duration": "2 – 3 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 4800,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "2 – 3 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 8200,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can Mangal Dosh Puja be performed only on Tuesdays?",
+          "answer": "Tuesday is traditionally most favored, though other auspicious dates in the Hindu panchang can also be selected in consultation with the pandit."
+        },
+        {
+          "question": "What attire should devotees wear for this ritual?",
+          "answer": "Traditional Indian attire such as dhoti-kurta, kurta-pajama, or saree/salwar suit in red, saffron, yellow, or white is customarily recommended."
+        },
+        {
+          "question": "Does this puja guarantee marriage or specific life changes?",
+          "answer": "No. Hindu rituals are sincere acts of faith, discipline, and traditional observance; no specific worldly or personal outcome can be guaranteed."
+        }
+      ],
+      "reviews": [
+        {
+          "id": "rev-md-1",
+          "name": "Rohan & Neha Kulkarni (Sample Review)",
+          "city": "Pune",
+          "rating": 5,
+          "comment": "The pandit explained each mantra gently in Hindi so our entire family understood the meaning behind every offering. Very serene arrangements near the river.",
+          "date": "November 2026"
+        },
+        {
+          "id": "rev-md-2",
+          "name": "Ananya Deshmukh (Sample Review)",
+          "city": "Bengaluru",
+          "rating": 5,
+          "comment": "Calm, respectful, and completely unhurried. Everything from samagri to seating was thoughtfully prepared before we arrived.",
+          "date": "October 2026"
+        }
+      ],
+      "relatedSlugs": [
+        "bhat-puja",
+        "angarak-dosh-puja",
+        "mangalnath-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 2400,
+        "offlinePrice": 3100,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Near Mangalnath Temple & Shipra Banks, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "bhat-puja",
+      "name": "Bhat Puja",
+      "sanskritName": "भात पूजा",
+      "category": "dosh-nivaran-pujas",
+      "shortDescription": "Ujjain’s distinctive sacred rice (bhat) offering ceremony performed with deep reverence in the Mangalnath tradition.",
+      "intro": "Unique to Ujjain’s sacred heritage, Bhat Puja involves offering cooling cooked rice alongside traditional herbs, flowers, and Vedic chanting to honor Lord Mangalnath.",
+      "image": "/src/assets/images/rudrabhishek_shivalinga_1798135646454.jpg",
+      "imageAlt": "Sacred offering on a Shivalinga surrounded by fresh bilva leaves and marigold blossoms",
+      "startingPrice": 4100,
+      "duration": "2.5 – 3 Hours",
+      "popularity": 96,
+      "featured": true,
+      "location": "Mangalnath Tradition, Ujjain, Madhya Pradesh",
+      "recommendedDays": "Tuesdays, Purnima & auspicious morning muhurats",
+      "muhuratNote": "Traditionally conducted before noon so the fresh rice offering (bhat) can be prepared cleanly at sunrise and presented with calm morning chants.",
+      "about": [
+        "Bhat Puja is a centuries-old devotional practice particularly celebrated in Ujjain. Because Mars (Mangala) is traditionally symbolized by fiery energy (Agni tattva), cooling cooked rice (bhat) blended with select sacred offerings is presented to honor balance and serenity.",
+        "Our experienced pandits prepare the entire puja altar carefully, guiding devotees step by step through the sankalp, abhishek, bhat shringar, mantra recitation, and concluding aarti."
+      ],
+      "significance": "Among the sacred cities of India, Ujjain is uniquely renowned for Bhat Puja. The ritual reflects the timeless Indian philosophy of balancing intense energy with cool, nourishing devotion and humility.",
+      "whyPerformed": [
+        "To observe Ujjain’s unique ancestral tradition of cooling fiery planetary alignments",
+        "When advised by family elders or traditional Vedic astrologers regarding Mars placements",
+        "As a heartfelt prayer for calm temperament and household peace"
+      ],
+      "whoShouldConsider": [
+        "Devotees seeking the authentic Ujjain-specific Bhat Puja experience",
+        "Families observing Mangal-related rituals prior to life milestones",
+        "Pilgrims wishing to offer a reverent Shivalinga shringar with traditional chants"
+      ],
+      "traditionalBenefits": [
+        "Symbolically fosters coolness, patience, and balanced temperament in tradition",
+        "Honors both Lord Shiva and Lord Mangala in a single harmonious ceremony",
+        "Preserves one of Madhya Pradesh’s most cherished living Vedic traditions"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Preparation of Sacred Bhat",
+          "detail": "Freshly cooked plain rice is ritually prepared with pure water and cooling aromatic ingredients."
+        },
+        {
+          "title": "Ganesh & Kalash Invocation",
+          "detail": "Opening prayers seek clarity and removal of obstacles before the main sankalp."
+        },
+        {
+          "title": "Panchamrit Abhishek",
+          "detail": "Milk, curd, ghee, honey, and sacred water are gently offered with Rudram excerpts."
+        },
+        {
+          "title": "Bhat Shringar Offering",
+          "detail": "The prepared rice is reverently offered in traditional floral and herbal formation."
+        },
+        {
+          "title": "Mangal Mantra & Aarti",
+          "detail": "Vedic chanting concludes with lamp aarti, pushpanjali, and sacred prasad."
+        }
+      ],
+      "samagri": [
+        "Freshly cooked unspiced sacred rice (bhat)",
+        "Panchamrit ingredients (milk, curd, ghee, honey, sugar)",
+        "Bilva leaves, red flowers & sandalwood paste",
+        "Copper kalash, betel leaves, kumkum & akshat",
+        "Pure ghee diya, incense & camphor"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 4100,
+          "pandits": "1 Vedic Pandit",
+          "duration": "2.5 – 3 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 6400,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "2.5 – 3 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 10900,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Do we need to cook the rice ourselves?",
+          "answer": "No. In our sample full-service arrangements, the sacred bhat and all fresh puja samagri are thoughtfully prepared ahead of your scheduled time."
+        },
+        {
+          "question": "How is Bhat Puja different from Mangal Dosh Puja?",
+          "answer": "While both honor Lord Mangala, Bhat Puja specifically features the signature cooling cooked-rice (bhat) shringar offering closely associated with Ujjain’s Mangalnath heritage."
+        }
+      ],
+      "reviews": [
+        {
+          "id": "rev-bh-1",
+          "name": "Siddharth & Pooja Verma (Sample Review)",
+          "city": "Ahmedabad",
+          "rating": 5,
+          "comment": "We had heard so much about Ujjain’s Bhat Puja and the ceremony felt deeply peaceful and authentic.",
+          "date": "December 2026"
+        }
+      ],
+      "relatedSlugs": [
+        "mangal-dosh-puja",
+        "mangalnath-puja",
+        "mahamangal-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": false,
+        "offlineEnabled": true,
+        "onlinePrice": 3200,
+        "offlinePrice": 4100,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Mangalnath Tradition, Ujjain, Madhya Pradesh",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "kaal-sarp-dosh-puja",
+      "name": "Kaal Sarp Dosh Puja",
+      "sanskritName": "काल सर्प दोष पूजा",
+      "category": "dosh-nivaran-pujas",
+      "shortDescription": "Revered Vedic Rahu-Ketu and Shiva worship performed in Ujjain with silver serpent symbols, mantra jaap, and havan.",
+      "intro": "Devotees across the globe visit Ujjain to offer Kaal Sarp Dosh Puja, honoring Lord Mahakaleshwar alongside Rahu and Ketu through disciplined Vedic chanting and sacred offerings.",
+      "image": "/src/assets/images/shipra_river_ghat_ujjain_1798135645809.jpg",
+      "imageAlt": "Evening lamps reflecting on the sacred Shipra River ghats in Ujjain",
+      "startingPrice": 5100,
+      "duration": "3 – 4 Hours",
+      "popularity": 98,
+      "featured": true,
+      "location": "Shipra River Ghats & Temple Pavilion, Ujjain",
+      "recommendedDays": "Amavasya, Nag Panchami, Mondays & Shukla Paksha auspicious days",
+      "muhuratNote": "Early morning sessions near the river ghat offer a quiet, meditative atmosphere well suited for extended Rahu-Ketu and Shiva recitations.",
+      "about": [
+        "In traditional Jyotisha, when all seven classical planets appear positioned between the lunar nodes Rahu and Ketu in a natal chart, elders often recommend a devotional Kaal Sarp Shanti ceremony.",
+        "Ujjain—graced by Shri Mahakaleshwar, considered Lord of Time (Maha-Kaal)—is traditionally revered as one of the premier pilgrimage towns for this ritual. Our pandits conduct the ceremony calmly with Nag-Nagin symbols, Navgraha worship, Mahamrityunjaya chanting, and havan."
+      ],
+      "significance": "In Sanatana tradition, Lord Shiva wears the sacred serpent harmoniously around his neck, symbolizing mastery over restlessness and fear. Worshiping Shiva alongside Rahu and Ketu in Ujjain honors equilibrium and inner fortitude.",
+      "whyPerformed": [
+        "To seek calm, focus, and perseverance during perceived periods of repeated hurdles",
+        "As a traditional spiritual observance recommended in classical Jyotisha consultations",
+        "To offer sincere prayers honoring Lord Shiva and the lunar nodes at Mahakal Nagri"
+      ],
+      "whoShouldConsider": [
+        "Devotees whose traditional birth chart consultation highlights Rahu-Ketu axis alignment",
+        "Pilgrims planning a meaningful spiritual day along the sacred Shipra River"
+      ],
+      "traditionalBenefits": [
+        "Encourages inner steadiness, patience, and devotional clarity",
+        "Honors ancestral and natural equilibrium through sacred riverfront offerings",
+        "Provides structured mantra recitation and reflection in a sacred setting"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Holy Water Sprinkling & Sankalp",
+          "detail": "Purification rites followed by a formal sankalp reciting family lineage and intention."
+        },
+        {
+          "title": "Gauri-Ganesh & Kalash Sthapan",
+          "detail": "Sacred foundation deities are invoked on the ritual mandala."
+        },
+        {
+          "title": "Rahu, Ketu & Navgraha Puja",
+          "detail": "Individual offerings of grains, flowers, and mantras to the nine planetary deities."
+        },
+        {
+          "title": "Nag-Nagin Symbol Worship",
+          "detail": "Traditional symbolic pair is consecrated with milk, flowers, and Shiva hymns."
+        },
+        {
+          "title": "Mantra Jaap, Havan & Visarjan",
+          "detail": "Sacred fire ahuti, concluding Aarti, and traditional offering etiquette at the ghat."
+        }
+      ],
+      "samagri": [
+        "Traditional Nag-Nagin symbolic pair",
+        "Black sesame, urad dal, mustard seeds & blue/white flowers",
+        "Copper kalash, coconut & fresh bilva leaves",
+        "Pure cow ghee, havan kund herbs & camphor",
+        "Traditional cloth pieces & Panchamrit"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 5100,
+          "pandits": "1 Vedic Pandit",
+          "duration": "3 – 4 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 7900,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "3 – 4 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 13500,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is fasting required before Kaal Sarp Dosh Puja?",
+          "answer": "Many devotees prefer light sattvic food or fasting until the ritual concludes, though comfort and health always come first—especially for senior citizens."
+        },
+        {
+          "question": "How long should we stay in Ujjain for this puja?",
+          "answer": "A single-day visit works well for the standard ceremony, allowing extra time to visit Mahakaleshwar and Harsiddhi temples peacefully."
+        }
+      ],
+      "reviews": [
+        {
+          "id": "rev-ks-1",
+          "name": "Vikramjit Singh (Sample Review)",
+          "city": "Chandigarh",
+          "rating": 5,
+          "comment": "The morning atmosphere near Shipra was unforgettable. Our acharya guided every step without rushing us through the prayers.",
+          "date": "November 2026"
+        }
+      ],
+      "relatedSlugs": [
+        "sarva-dosh-nivaran-puja",
+        "navgraha-shanti-puja",
+        "pitra-dosh-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 4000,
+        "offlinePrice": 5100,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Shipra River Ghats & Temple Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "shani-dosh-puja",
+      "name": "Shani Dosh Puja",
+      "sanskritName": "शनि दोष एवं शांति पूजा",
+      "category": "grah-shanti-pujas",
+      "shortDescription": "Disciplined Vedic Shani Shanti ritual honoring Lord Shani Dev with sesame oil lamps, hymns, and charity guidance.",
+      "intro": "Observed with humility and patience, Shani Dosh Shanti Puja honors Lord Shani Dev—the celestial symbol of karma, discipline, and steady perseverance.",
+      "image": "/src/assets/images/navgraha_puja_samagri_1798135646672.jpg",
+      "imageAlt": "Warm brass oil lamp, kalash, rudraksha beads, and Vedic ritual offerings",
+      "startingPrice": 3500,
+      "duration": "2 – 2.5 Hours",
+      "popularity": 92,
+      "featured": true,
+      "location": "Dedicated Temple Pavilion, Ujjain",
+      "recommendedDays": "Saturdays & Shani Amavasya",
+      "muhuratNote": "Morning and evening Sandhya hours on Saturdays are traditionally preferred for Shani prayers and sesame oil lamp offerings.",
+      "about": [
+        "Lord Shani is revered in Hindu tradition as the dispenser of discipline, fairness, and long-term spiritual maturity. During phases such as Sade Sati or Dhaiya, devotees often turn to quiet prayer, mantra chanting, and acts of charity (daan).",
+        "This ceremony includes Shani Stotra recitation, Navgraha invocation, sacred oil lamp lighting, and traditional havan conducted by calm, knowledgeable pandits in Ujjain."
+      ],
+      "significance": "Ujjain’s sacred heritage includes reverence for Lord Shani alongside Mahakaleshwar and Harsiddhi. Observing Shani Shanti with humility encourages mindful conduct and compassionate service.",
+      "whyPerformed": [
+        "To seek patience, resilience, and grounded perspective during testing chapters",
+        "As a traditional observance during Sade Sati or Shani Dhaiya periods",
+        "To combine Vedic prayer with meaningful charitable offerings (daan)"
+      ],
+      "whoShouldConsider": [
+        "Devotees seeking traditional Saturday Shani Shanti observance in Ujjain",
+        "Families wishing to practice disciplined gratitude and ancestral daan rituals"
+      ],
+      "traditionalBenefits": [
+        "Encourages humility, steady work ethic, and inner resilience",
+        "Reminds devotees of the value of compassion and charitable sharing",
+        "Brings calm reflection through rhythmic Shani Stotra and Hanuman Chalisa chants"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Sankalp & Ganesh Worship",
+          "detail": "Opening prayers establish calm intent and lineage remembrance."
+        },
+        {
+          "title": "Shani Yantra & Kalash Puja",
+          "detail": "Sacred invocation accompanied by blue or dark flowers and sesame offerings."
+        },
+        {
+          "title": "Taila Deepam & Shani Stotra",
+          "detail": "Mustard or sesame oil diya lighting followed by Dasharatha Krit Shani Stotra."
+        },
+        {
+          "title": "Havan & Daan Sankalp",
+          "detail": "Traditional herbal ahuti and guidance on charitable sharing with those in need."
+        }
+      ],
+      "samagri": [
+        "Black sesame (til), mustard/sesame oil & earthen/brass diya",
+        "Dark blue cloth piece & seasonal flowers",
+        "Whole black urad dal & jaggery",
+        "Copper kalash, incense, camphor & havan samagri"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 3500,
+          "pandits": "1 Vedic Pandit",
+          "duration": "2 – 2.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 5400,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "2 – 2.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 9300,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is Shani Puja combined with Hanuman prayers?",
+          "answer": "Yes, many traditional lineages include a brief Hanuman Chalisa or Sankat Mochan recitation alongside Shani Shanti hymns."
+        }
+      ],
+      "reviews": [
+        {
+          "id": "rev-sh-1",
+          "name": "Prakash Nair (Sample Review)",
+          "city": "Kochi",
+          "rating": 5,
+          "comment": "Thoughtful guidance throughout, including practical notes on simple daan offerings afterward.",
+          "date": "September 2026"
+        }
+      ],
+      "relatedSlugs": [
+        "navgraha-shanti-puja",
+        "grah-dosh-puja",
+        "kaal-bhairav-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 2700,
+        "offlinePrice": 3500,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Dedicated Temple Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "navgraha-shanti-puja",
+      "name": "Navgraha Shanti Puja",
+      "sanskritName": "नवग्रह शांति पूजा",
+      "category": "navgraha-pujas",
+      "shortDescription": "Harmonious Vedic mandala worship of all nine planetary deities with distinct grains, hymns, and sacred havan.",
+      "intro": "Navgraha Shanti Puja unites reverence for all nine celestial influences—Surya, Chandra, Mangal, Budha, Guru, Shukra, Shani, Rahu, and Ketu—inside a balanced Vedic mandala.",
+      "image": "/src/assets/images/vedic_pandits_puja_1798135647351.jpg",
+      "imageAlt": "Three Vedic pandits reciting scriptures during Navgraha Shanti ceremony",
+      "startingPrice": 4500,
+      "duration": "2.5 – 3.5 Hours",
+      "popularity": 95,
+      "featured": true,
+      "location": "Vedic Puja Pavilion, Ujjain",
+      "recommendedDays": "Auspicious Shukla Paksha days, birthdays, anniversaries & Griha Pravesh",
+      "muhuratNote": "Mid-morning hours allow unhurried consecration of the nine-planet mandala and sacred nine-wood (Navgraha Samidha) havan.",
+      "about": [
+        "Rather than focusing on a single planet, Navgraha Shanti celebrates the interconnected harmony of the entire cosmic order. Each graha is represented with its traditional direction, grain, flower, and Vedic sukta.",
+        "This ritual is widely chosen by families marking new homes, annual family observances, education milestones, or visiting Ujjain for holistic spiritual grounding."
+      ],
+      "significance": "As an ancient center of Indian astronomy and meridian calculation (Karka Rekha heritage), Ujjain holds an enduring bond with celestial worship and classical Vedic timekeeping.",
+      "whyPerformed": [
+        "To seek harmony before entering a new home, venture, or family chapter",
+        "As an annual household thanksgiving and spiritual reset ritual",
+        "When looking for a broad, balanced planetary prayer rather than a single dosh ceremony"
+      ],
+      "whoShouldConsider": [
+        "Families celebrating milestones, anniversaries, or new beginnings",
+        "Devotees visiting Ujjain who desire a complete Vedic Navgraha Havan"
+      ],
+      "traditionalBenefits": [
+        "Honors cosmic balance across all nine traditional planetary energies",
+        "Brings a family together in serene collective mantra chanting",
+        "Creates a grateful, centered mindset ahead of major commitments"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Mandala Construction",
+          "detail": "A traditional nine-grid Navgraha mandala is carefully prepared with colored rice grains."
+        },
+        {
+          "title": "Gauri-Ganesh & Kalash Sthapan",
+          "detail": "Auspicious invocation prepares the sacred space."
+        },
+        {
+          "title": "Navgraha Avahan & Shodashopchar",
+          "detail": "Each of the nine deities receives dedicated mantras, flowers, and offerings."
+        },
+        {
+          "title": "Navgraha Samidha Havan",
+          "detail": "Sacred woods traditional to each planet are offered into the Agni kund with ghee."
+        },
+        {
+          "title": "Poorna Ahuti & Aarti",
+          "detail": "Concluding prayers, circumambulation, and distribution of prasad."
+        }
+      ],
+      "samagri": [
+        "Nine distinct Navgraha grains (wheat, rice, moong, chana, sesame, etc.)",
+        "Traditional Navgraha Samidha wood bundle",
+        "Multi-colored cloth pieces & assorted fresh flowers",
+        "Copper kalash, coconut, pure ghee, camphor & sandalwood"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 4500,
+          "pandits": "1 Vedic Pandit",
+          "duration": "2.5 – 3.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 7000,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "2.5 – 3.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 11900,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can multiple family members sit together for Navgraha Puja?",
+          "answer": "Yes. Couples and immediate family members commonly participate together under one shared sankalp."
+        }
+      ],
+      "reviews": [
+        {
+          "id": "rev-ng-1",
+          "name": "Meera & Ajay Joshi (Sample Review)",
+          "city": "Jaipur",
+          "rating": 5,
+          "comment": "The nine-grain mandala and synchronized chanting by the pandits created an extraordinary sense of peace.",
+          "date": "November 2026"
+        }
+      ],
+      "relatedSlugs": [
+        "grah-dosh-puja",
+        "sarva-dosh-nivaran-puja",
+        "satyanarayan-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 3500,
+        "offlinePrice": 4500,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Vedic Puja Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "grah-dosh-puja",
+      "name": "Grah Dosh Puja",
+      "sanskritName": "ग्रह दोष शांति पूजा",
+      "category": "grah-shanti-pujas",
+      "shortDescription": "Personalized Vedic planetary pacification tailored to specific chart observances and ancestral traditions.",
+      "intro": "Grah Dosh Puja offers a focused devotional ceremony honoring specific celestial influences noted in a devotee’s traditional kundali consultation.",
+      "image": "/src/assets/images/navgraha_puja_samagri_1798135646672.jpg",
+      "imageAlt": "Traditional brass lamp and sacred grains arranged for Grah Dosh Puja",
+      "startingPrice": 3800,
+      "duration": "2 – 3 Hours",
+      "popularity": 88,
+      "featured": true,
+      "location": "Ujjain, Madhya Pradesh",
+      "recommendedDays": "Selected based on the primary planet honored in the ritual",
+      "muhuratNote": "Once you share your preferred date and optional note, the presiding pandit suggests a fitting morning or evening muhurat window.",
+      "about": [
+        "Every family tradition approaches planetary phases with unique prayers. Grah Dosh Puja adapts classical Vedic chanting, kalash worship, and targeted ahuti to reflect the specific graha highlighted in your personal consultation.",
+        "Whether focusing on Guru (Jupiter), Budha (Mercury), Shukra (Venus), Chandra (Moon), or Surya (Sun), the ceremony remains grounded in calm devotion and scriptural fidelity."
+      ],
+      "significance": "Rooted in Ujjain’s heritage of Jyotisha scholarship, Grah Dosh Puja emphasizes self-reflection, gratitude, and alignment with the rhythms of nature.",
+      "whyPerformed": [
+        "To observe a tailored prayer focusing on one or two specific planetary influences",
+        "As a mindful spiritual step during periods of change, study, or transition"
+      ],
+      "whoShouldConsider": [
+        "Individuals looking for a customized planetary shanti ceremony",
+        "Families wishing to include children or elders in an approachable Vedic ritual"
+      ],
+      "traditionalBenefits": [
+        "Offers thoughtful personalization within classical Vedic boundaries",
+        "Supports emotional grounding and mindful reflection"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Consultation Review & Sankalp",
+          "detail": "Brief discussion before commencing to align the formal sankalp."
+        },
+        {
+          "title": "Ganesh & Kalash Sthapan",
+          "detail": "Sacred invocation establishing spiritual focus."
+        },
+        {
+          "title": "Graha Mantra Recitation",
+          "detail": "Dedicated Vedic hymns addressing the primary honored deity."
+        },
+        {
+          "title": "Havan & Concluding Blessing",
+          "detail": "Offering of herbs and ghee followed by Aarti and prasad."
+        }
+      ],
+      "samagri": [
+        "Dedicated grains & flowers corresponding to honored graha",
+        "Copper kalash, mango leaves & coconut",
+        "Pure cow ghee, kumkum, turmeric & sandalwood",
+        "Incense, camphor & havan samagri"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 3800,
+          "pandits": "1 Vedic Pandit",
+          "duration": "2 – 3 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 5900,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "2 – 3 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 10100,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can I mention which specific planet I want honored?",
+          "answer": "Yes, you can include your preference in the Special Requirements step during the booking flow."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "navgraha-shanti-puja",
+        "shani-dosh-puja",
+        "mangal-dosh-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 3000,
+        "offlinePrice": 3800,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Ujjain, Madhya Pradesh",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "sarva-dosh-nivaran-puja",
+      "name": "Sarva Dosh Nivaran Puja",
+      "sanskritName": "सर्व दोष निवारण पूजा",
+      "category": "dosh-nivaran-pujas",
+      "shortDescription": "Comprehensive multi-deity Vedic anushthan combining Navgraha, Rudra, and dosh shanti prayers in one session.",
+      "intro": "Designed for devotees seeking a thorough, unified observance during a single Ujjain pilgrimage, Sarva Dosh Nivaran Puja integrates collective Vedic prayers and sacred havan.",
+      "image": "/src/assets/images/hero_mahakaleshwar_ujjain_1798135644428.jpg",
+      "imageAlt": "Sunlit sandstone temple spires in Ujjain representing comprehensive Vedic worship",
+      "startingPrice": 7500,
+      "duration": "4 – 5 Hours",
+      "popularity": 93,
+      "featured": true,
+      "location": "Dedicated Courtyard Pavilion, Ujjain",
+      "recommendedDays": "Purnima, Amavasya, Mondays & auspicious seasonal tithis",
+      "muhuratNote": "An early morning start is recommended to complete the extended chanting, abhishek, and grand havan peacefully before midday.",
+      "about": [
+        "Families visiting Ujjain from distant cities or overseas often seek a unified, respectful ceremony honoring Lord Shiva, the nine planets, and ancestral blessings in one structured morning.",
+        "Led by multiple experienced pandits, Sarva Dosh Nivaran Puja weaves together Ganesh invocation, Navgraha mandala worship, selected Rudrabhishek chants, Rahu-Ketu and Mangal pacification, and Poorna Ahuti."
+      ],
+      "significance": "In the sacred energy of Avanti, uniting diverse Vedic hymns in one cohesive anushthan reflects the holistic spirit of Sanatana Dharma—seeking balance across family, ancestors, and nature.",
+      "whyPerformed": [
+        "To combine several recommended traditional observances into a single Ujjain visit",
+        "To honor Lord Shiva, Navgraha, and ancestral memory together in gratitude"
+      ],
+      "whoShouldConsider": [
+        "NRI and out-of-state families visiting Ujjain with limited travel days",
+        "Families wishing to host a collective multi-pandit prayer ceremony"
+      ],
+      "traditionalBenefits": [
+        "Comprehensive spiritual harmony covering multiple traditional observances",
+        "Unhurried multi-pandit Vedic chanting atmosphere"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Maha Sankalp & Purification",
+          "detail": "Collective family sankalp acknowledging lineage and devotional intent."
+        },
+        {
+          "title": "Ganesh, Kalash & Matrika Puja",
+          "detail": "Traditional founding invocations on a sacred mandala."
+        },
+        {
+          "title": "Navgraha & Dosh Shanti Recitations",
+          "detail": "Synchronized hymns addressing planetary and ancestral harmony."
+        },
+        {
+          "title": "Shiva Abhishek",
+          "detail": "Cooling offerings on Shivalinga with Sri Rudram chanting."
+        },
+        {
+          "title": "Grand Havan & Poorna Ahuti",
+          "detail": "Concluding sacred fire ritual, Aarti, and prasad distribution."
+        }
+      ],
+      "samagri": [
+        "Complete Navgraha, Shiva Abhishek & Havan samagri",
+        "Multiple copper kalash sets, coconut & fresh seasonal fruits",
+        "Bilva leaves, red/white floral garlands & sacred herbs",
+        "Pure cow ghee, samidha woods & traditional cloth sets"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 7500,
+          "pandits": "1 Vedic Pandit",
+          "duration": "4 – 5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 11600,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "4 – 5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 19900,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can this ritual be split across two days?",
+          "answer": "Yes. For larger families preferring shorter daily sessions, our coordinators can plan a serene two-morning schedule."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "kaal-sarp-dosh-puja",
+        "navgraha-shanti-puja",
+        "mahamrityunjaya-jaap"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 5900,
+        "offlinePrice": 7500,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Dedicated Courtyard Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "rudrabhishek-puja",
+      "name": "Rudrabhishek Puja",
+      "sanskritName": "रुद्राभिषेक पूजा",
+      "category": "shiva-pujas",
+      "shortDescription": "Sacred bathing ritual of Lord Shiva accompanied by ancient Yajurveda Sri Rudram chanting in Ujjain.",
+      "intro": "In the timeless city of Mahakaleshwar, Rudrabhishek stands as one of the purest expressions of Shiva bhakti—uniting rhythmic Sri Rudram mantras with sacred liquid offerings.",
+      "image": "/src/assets/images/rudrabhishek_shivalinga_1798135646454.jpg",
+      "imageAlt": "Sacred milk pouring over a black stone Shivalinga with bilva leaves and marigold flowers",
+      "startingPrice": 2500,
+      "duration": "1.5 – 2 Hours",
+      "popularity": 97,
+      "featured": true,
+      "location": "Shiva Temple Pavilion, Ujjain",
+      "recommendedDays": "Mondays, Pradosh, Masik Shivaratri & Shravan Maas",
+      "muhuratNote": "Brahma Muhurat and morning hours are deeply revered for Rudrabhishek; evening Pradosh kala slots are also cherished.",
+      "about": [
+        "Rudrabhishek combines two sacred elements: Rudra (the compassionate yet transformative aspect of Lord Shiva) and Abhishek (ceremonial pouring of purifying offerings).",
+        "Guided by Vedic scholars well-versed in Krishna Yajurveda chanting, pure water, cow milk, curd, honey, ghee, and sugarcane juice are gently poured over the Shivalinga alongside fresh bilva leaves and white flowers."
+      ],
+      "significance": "Ujjain’s reverence for Shri Mahakaleshwar makes Rudrabhishek here an unforgettable pilgrimage memory. The resonance of Namakam and Chamakam chants fills the sanctum with serene stillness.",
+      "whyPerformed": [
+        "To offer heartfelt gratitude and devotion to Lord Mahakaleshwar",
+        "On auspicious family occasions such as birthdays, anniversaries, or Shravan Mondays",
+        "To invite peaceful focus and meditative calm into daily life"
+      ],
+      "whoShouldConsider": [
+        "Every Shiva devotee visiting Ujjain",
+        "Families seeking an accessible, deeply moving traditional ritual"
+      ],
+      "traditionalBenefits": [
+        "Fosters deep meditative stillness and devotional connection",
+        "Celebrates gratitude and renewal according to Shaiva scriptures"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Ganesh Smaran & Sankalp",
+          "detail": "Brief opening invocation and personalized sankalp."
+        },
+        {
+          "title": "Shivalinga Shuddhi",
+          "detail": "Sacred cleansing with pure water and bilva leaves."
+        },
+        {
+          "title": "Panchamrit & Dravya Abhishek",
+          "detail": "Sequential offerings during synchronized Sri Rudram recitation."
+        },
+        {
+          "title": "Shringar, Dhoop & Aarti",
+          "detail": "Floral adornment, sacred sandalwood tripundra, lamp aarti, and prasad."
+        }
+      ],
+      "samagri": [
+        "Fresh cow milk, curd, honey, ghee & sugarcane juice",
+        "Fresh green bilva patra, white jasmine & marigold garlands",
+        "Chandan paste, bhasma, akshat rice & datura/seasonal offerings",
+        "Copper kalash, brass diya, incense & camphor"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 2500,
+          "pandits": "1 Vedic Pandit",
+          "duration": "1.5 – 2 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 3900,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "1.5 – 2 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 6600,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is this performed inside the inner sanctum of Mahakaleshwar Jyotirlinga?",
+          "answer": "Inner sanctum access and official temple bookings are governed solely by the Shri Mahakaleshwar Temple Management Committee. Our demo platform arranges traditional Rudrabhishek ceremonies at serene partner Shiva temples and pavilions in Ujjain."
+        }
+      ],
+      "reviews": [
+        {
+          "id": "rev-rb-1",
+          "name": "Kavita Rao (Sample Review)",
+          "city": "Hyderabad",
+          "rating": 5,
+          "comment": "Hearing Sri Rudram chanted smoothly in Ujjain brought tears of quiet joy to my parents.",
+          "date": "December 2026"
+        }
+      ],
+      "relatedSlugs": [
+        "laghu-rudrabhishek",
+        "mahamrityunjaya-jaap",
+        "kaal-bhairav-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 2000,
+        "offlinePrice": 2500,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Shiva Temple Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "mahamrityunjaya-jaap",
+      "name": "Mahamrityunjaya Jaap",
+      "sanskritName": "महामृत्युंजय जाप",
+      "category": "shiva-pujas",
+      "shortDescription": "Meditative Vedic chanting of the sacred Tryambakam mantra dedicated to Lord Shiva with concluding Dashansh Havan.",
+      "intro": "Revered across the Rigveda and Yajurveda, Mahamrityunjaya Jaap is a deeply contemplative prayer offered to Lord Shiva for inner strength, peace of mind, and spiritual protection.",
+      "image": "/src/assets/images/vedic_pandits_puja_1798135647351.jpg",
+      "imageAlt": "Learned Vedic pandits chanting sacred mantras together inside carved stone arches",
+      "startingPrice": 6100,
+      "duration": "3 – 6 Hours (By Jaap Count)",
+      "popularity": 95,
+      "featured": false,
+      "location": "Quiet Vedic Pavilion, Ujjain",
+      "recommendedDays": "Mondays, Pradosh, Trayodashi & Maha Shivaratri",
+      "muhuratNote": "Early morning sessions provide serene acoustic quiet suited for disciplined mala chanting. Multi-day schedules are available for 1.25 lakh jaap anushthans.",
+      "about": [
+        "The Mahamrityunjaya Mantra (“Om Tryambakam Yajamahe…”) is one of the oldest and most beloved prayers in Sanatana Dharma. In Ujjain, the city of Mahakaleshwar, reciting this mantra carries profound devotional warmth.",
+        "Devotees may choose focused same-day recitations or extended multi-pandit counts concluding with Dashansh Havan (one-tenth sacred fire offerings), tarpan, and marjan."
+      ],
+      "significance": "Scriptures frame this hymn not as a medical promise, but as a soulful invocation of courage, calm endurance, and surrender to the divine grace of Lord Shiva.",
+      "whyPerformed": [
+        "To pray for spiritual fortitude, comfort, and serenity for oneself or a loved one",
+        "As an annual milestone blessing on birthdays or family gatherings",
+        "To honor Lord Shiva through disciplined Vedic sound and focus"
+      ],
+      "whoShouldConsider": [
+        "Families wishing to offer sincere collective prayers for a relative’s well-being and strength",
+        "Devotees seeking a deeply peaceful multi-hour mantra environment"
+      ],
+      "traditionalBenefits": [
+        "Nurtures deep calm, hope, and emotional steadiness in tradition",
+        "Creates a sacred atmosphere of selfless family prayer"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Sankalp & Deity Invocation",
+          "detail": "Setting the formal intention, count, and lineage names."
+        },
+        {
+          "title": "Shiva Kalash & Rudra Pujan",
+          "detail": "Consecration of the sacred altar with bilva and flowers."
+        },
+        {
+          "title": "Rhythmic Mantra Jaap",
+          "detail": "Disciplined counting on rudraksha malas by learned Vedic scholars."
+        },
+        {
+          "title": "Dashansh Havan & Aarti",
+          "detail": "Concluding sacred fire offerings with herbs, ghee, and prasad."
+        }
+      ],
+      "samagri": [
+        "Consecrated Rudraksha malas for chanting",
+        "Fresh bilva leaves, white flowers & Panchamrit",
+        "Pure cow ghee, giloy/herbal havan samagri & samidha",
+        "Copper kalash, incense, camphor & sandalwood"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 6100,
+          "pandits": "1 Vedic Pandit",
+          "duration": "3 – 6 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 9500,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "3 – 6 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 16200,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can this jaap replace medical care or guarantee health outcomes?",
+          "answer": "No. Mahamrityunjaya Jaap is a spiritual and devotional observance only. It never replaces qualified medical advice, treatment, or professional care."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "rudrabhishek-puja",
+        "laghu-rudrabhishek",
+        "sarva-dosh-nivaran-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 4800,
+        "offlinePrice": 6100,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Quiet Vedic Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "pitra-dosh-puja",
+      "name": "Pitra Dosh Puja",
+      "sanskritName": "पितृ दोष पूजा एवं तर्पण",
+      "category": "pitru-pujas",
+      "shortDescription": "Humble ancestral remembrance and tarpan ceremony performed peacefully along the sacred Shipra River ghats.",
+      "intro": "Honoring our ancestors with gratitude lies at the heart of Indian heritage. Pitra Dosh Puja at Ujjain’s Shipra River combines Vedic tarpan, Tripindi traditions, and prayers for ancestral peace.",
+      "image": "/src/assets/images/shipra_river_ghat_ujjain_1798135645809.jpg",
+      "imageAlt": "Tranquil evening reflections along the ancient stone steps of Shipra River in Ujjain",
+      "startingPrice": 4800,
+      "duration": "3 – 3.5 Hours",
+      "popularity": 91,
+      "featured": false,
+      "location": "Shipra River Ghats, Ujjain",
+      "recommendedDays": "Amavasya, Pitru Paksha, Ekadashi & Shraddha tithis",
+      "muhuratNote": "Morning and early noon hours (Kutapa Kala) are traditionally honored for Pitru tarpan and remembrance ceremonies.",
+      "about": [
+        "In Hindu philosophy, Pitru Rin—our debt of gratitude toward forebears—is honored through remembrance, clean water offerings (tarpan), prayer, and charity. Devotees travel to the tranquil banks of the Shipra River in Ujjain to offer this reverent observance.",
+        "Guided calmly by learned pandits, the ceremony respects every family lineage custom without rushing devotees through emotional moments."
+      ],
+      "significance": "Known in ancient texts as Mokshadayini, the sacred Shipra River has welcomed pilgrims for centuries seeking serene closure, ancestral remembrance, and family unity.",
+      "whyPerformed": [
+        "To express gratitude and prayerful remembrance toward departed ancestors",
+        "During Pitru Paksha, Amavasya, or when advised in a family consultation",
+        "To honor lineage traditions passed down across generations"
+      ],
+      "whoShouldConsider": [
+        "Families observing annual ancestral remembrance in a sacred river town",
+        "Devotees seeking gentle, respectful guidance on tarpan and daan procedures"
+      ],
+      "traditionalBenefits": [
+        "Cultivates humility, family gratitude, and intergenerational remembrance",
+        "Honors ancestral peace through sacred water, black sesame, and prayers"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Ghat Purification & Sankalp",
+          "detail": "Quiet invocation honoring maternal and paternal ancestral lines."
+        },
+        {
+          "title": "Vishnu & Shiva Smaran",
+          "detail": "Prayers seeking grace and serenity for departed souls."
+        },
+        {
+          "title": "Pinda / Tarpan Offerings",
+          "detail": "Traditional sacred water, kusha grass, and black sesame offerings."
+        },
+        {
+          "title": "Daan Sankalp & Concluding Prayer",
+          "detail": "Guidance on food/grain charity following completion."
+        }
+      ],
+      "samagri": [
+        "Kusha grass ring, black sesame (til) & barley (jau)",
+        "Copper tarpan patra & sacred river water",
+        "White flowers, sandalwood paste & seasonal grains",
+        "Pure ghee diya, incense & traditional offering plates"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 4800,
+          "pandits": "1 Vedic Pandit",
+          "duration": "3 – 3.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 7400,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "3 – 3.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 12700,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can women and younger family members attend Pitru remembrance?",
+          "answer": "Yes, families attend together respectfully. Our pandits clearly explain optional participation traditions while respecting each family’s personal customs."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "kaal-sarp-dosh-puja",
+        "satyanarayan-puja",
+        "sarva-dosh-nivaran-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 3700,
+        "offlinePrice": 4800,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Shipra River Ghats, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "angarak-dosh-puja",
+      "name": "Angarak Dosh Puja",
+      "sanskritName": "अंगारक दोष पूजा",
+      "category": "dosh-nivaran-pujas",
+      "shortDescription": "Specialized Vedic ceremony honoring Mars and Rahu alignment with calming mantra chanting and havan.",
+      "intro": "When Mars (Mangala) and Rahu conjunct in traditional Jyotisha charts, devotees refer to this alignment as Angarak Yoga. Ujjain’s Mangalnath lineage offers calm, disciplined worship to honor balance.",
+      "image": "/src/assets/images/ritual_mangal_havan_1798135645749.jpg",
+      "imageAlt": "Copper havan kund with sacred flame and traditional offerings for Angarak Dosh Puja",
+      "startingPrice": 4600,
+      "duration": "2.5 – 3 Hours",
+      "popularity": 85,
+      "featured": false,
+      "location": "Mangalnath Area Pavilion, Ujjain",
+      "recommendedDays": "Tuesdays, Saturdays & auspicious morning tithis",
+      "muhuratNote": "Morning hours between 7:00 AM and 11:00 AM are traditionally favored for Angarak Shanti.",
+      "about": [
+        "Because Mars represents drive and heat while Rahu signifies restless energy, Hindu tradition encourages cooling prayers, mindful patience, and Shiva devotion whenever Angarak Yoga is observed.",
+        "This puja combines Mangal Shanti hymns, Rahu mantra recitation, Shiva abhishek, and herbal havan inside a calm temple courtyard."
+      ],
+      "significance": "Ujjain’s unique dual spiritual association with Lord Mangalnath and Lord Mahakaleshwar makes it a natural pilgrimage site for honoring both steady courage and cool restraint.",
+      "whyPerformed": [
+        "To seek emotional steadiness and thoughtful decision-making",
+        "As a traditional remedy observance suggested in classical astrology"
+      ],
+      "whoShouldConsider": [
+        "Devotees whose chart consultation highlights Mars–Rahu conjunction",
+        "Families seeking calm devotional grounding during high-energy transitions"
+      ],
+      "traditionalBenefits": [
+        "Symbolically fosters composure, patience, and balanced temperament",
+        "Combines fire purification with cooling Lord Shiva offerings"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Ganesh & Kalash Sthapan",
+          "detail": "Opening invocation for clarity and steadiness."
+        },
+        {
+          "title": "Mangal & Rahu Puja",
+          "detail": "Dedicated offerings of red lentils, black sesame, and flowers."
+        },
+        {
+          "title": "Shiva Abhishek",
+          "detail": "Cooling milk and water offerings seeking inner calm."
+        },
+        {
+          "title": "Havan & Aarti",
+          "detail": "Concluding herbal ahuti, Aarti, and prasad."
+        }
+      ],
+      "samagri": [
+        "Red lentils, black sesame & copper kalash",
+        "Red & white fresh flower petals",
+        "Panchamrit, bilva leaves & pure cow ghee",
+        "Havan samagri, camphor & sandalwood"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 4600,
+          "pandits": "1 Vedic Pandit",
+          "duration": "2.5 – 3 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 7100,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "2.5 – 3 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 12200,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can Angarak Dosh Puja be paired with Bhat Puja?",
+          "answer": "Yes, devotees frequently combine both observances on a single morning schedule. Mention this in your booking preferences."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "mangal-dosh-puja",
+        "bhat-puja",
+        "kaal-sarp-dosh-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 3600,
+        "offlinePrice": 4600,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Mangalnath Area Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "mangalnath-puja",
+      "name": "Mangalnath Puja",
+      "sanskritName": "मंगलनाथ विशेष पूजा",
+      "category": "dosh-nivaran-pujas",
+      "shortDescription": "Devotional worship honoring Lord Mangalnath with floral shringar, abhishek, and Vedic Mangal hymns.",
+      "intro": "Dedicated directly to the presiding deity of Mars in Ujjain’s sacred heritage, Mangalnath Puja invites devotees into serene abhishek and floral reverence.",
+      "image": "/src/assets/images/rudrabhishek_shivalinga_1798135646454.jpg",
+      "imageAlt": "Traditional floral and bilva leaf offering honoring Lord Mangalnath",
+      "startingPrice": 3600,
+      "duration": "2 Hours",
+      "popularity": 89,
+      "featured": false,
+      "location": "Mangalnath Heritage Precinct, Ujjain",
+      "recommendedDays": "Tuesdays & Angarki Chaturthi",
+      "muhuratNote": "Early morning worship allows unhurried devotion before temple afternoon hours.",
+      "about": [
+        "Revered in the Matsya Purana as the birthplace of Mars, Mangalnath draws pilgrims seeking calm strength, family harmony, and connection with Lord Shiva in his Mangala manifestation.",
+        "This ceremony emphasizes simple heartfelt devotion—Panchamrit abhishek, floral shringar, Mangal Rin Mochan Stotra, and concluding Aarti."
+      ],
+      "significance": "Unlike extended havan ceremonies, Mangalnath Puja focuses gently on direct abhishek, stotra recitation, and gratitude.",
+      "whyPerformed": [
+        "To offer personal thanksgiving and reverence at Ujjain’s historic Mangalnath tradition",
+        "To recite Mangal Stotra in a focused temple atmosphere"
+      ],
+      "whoShouldConsider": [
+        "Pilgrims visiting Mangalnath who want guided priestly assistance",
+        "Individuals seeking a shorter 2-hour authentic ritual"
+      ],
+      "traditionalBenefits": [
+        "Cultivates gratitude, courage, and inner steadiness",
+        "Connects devotees with one of Ujjain’s oldest sacred landmarks"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Sankalp & Tilak",
+          "detail": "Opening prayers and lineage remembrance."
+        },
+        {
+          "title": "Panchamrit Abhishek",
+          "detail": "Sacred offerings accompanied by rhythmic chanting."
+        },
+        {
+          "title": "Floral Shringar & Stotra",
+          "detail": "Red hibiscus and marigold adornment with Mangal hymns."
+        },
+        {
+          "title": "Aarti & Prasad",
+          "detail": "Concluding lamp ceremony and blessing thread."
+        }
+      ],
+      "samagri": [
+        "Fresh red flowers, bilva leaves & marigold garlands",
+        "Panchamrit, kumkum, chandan & akshat",
+        "Copper kalash, pure ghee diya & incense"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 3600,
+          "pandits": "1 Vedic Pandit",
+          "duration": "2 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 5600,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "2 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 9500,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is this puja suitable for elderly visitors?",
+          "answer": "Yes. Comfortable seating is arranged inside the pavilion so elders can participate calmly."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "mangal-dosh-puja",
+        "bhat-puja",
+        "mahamangal-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 2800,
+        "offlinePrice": 3600,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Mangalnath Heritage Precinct, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "mahamangal-puja",
+      "name": "Maha Mangal Puja",
+      "sanskritName": "महा मंगल अनुष्ठान",
+      "category": "special-anushthan",
+      "shortDescription": "Elaborate multi-pandit Mangal anushthan uniting Bhat shringar, Rin Mochan Stotra, and extended sacred havan.",
+      "intro": "Maha Mangal Puja is an extended devotional observance in Ujjain bringing together multiple acharyas for complete Mangal worship, Bhat offering, and grand Poorna Ahuti.",
+      "image": "/src/assets/images/ritual_mangal_havan_1798135645749.jpg",
+      "imageAlt": "Grand havan fire ceremony led by Vedic priest inside sandstone temple pavilion",
+      "startingPrice": 7100,
+      "duration": "3.5 – 4.5 Hours",
+      "popularity": 84,
+      "featured": false,
+      "location": "Dedicated Courtyard Pavilion, Ujjain",
+      "recommendedDays": "Tuesdays, Angarki Sankashti & auspicious morning tithis",
+      "muhuratNote": "Morning start around 7:30 AM enables relaxed pacing through chanting, Bhat shringar, and havan.",
+      "about": [
+        "For families desiring a fuller ceremony than standard Mangal Dosh Puja, Maha Mangal Anushthan unites higher mantra counts, Panchamrit abhishek, cooling Bhat offering, and extended herbal havan under the guidance of three or more Vedic pandits."
+      ],
+      "significance": "By combining Agni (havan) with cooling rice offering (bhat) and Rudra chants, Maha Mangal expresses comprehensive reverence for balance.",
+      "whyPerformed": [
+        "To observe an unhurried, grand family Mangal ceremony in Ujjain",
+        "To unite Mangal Dosh Puja and Bhat Puja harmoniously in one anushthan"
+      ],
+      "whoShouldConsider": [
+        "Families seeking an elevated multi-pandit ceremony",
+        "Devotees combining Mangal Shanti and ancestral gratitude prayers"
+      ],
+      "traditionalBenefits": [
+        "Rich collective chanting atmosphere fostering calm devotion",
+        "Complete integration of Ujjain’s traditional Bhat and havan customs"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Maha Sankalp & Panchang Recitation",
+          "detail": "Formal invocation by senior acharya."
+        },
+        {
+          "title": "Navgraha & Kalash Sthapan",
+          "detail": "Preparation of the complete sacred mandala."
+        },
+        {
+          "title": "Abhishek & Bhat Shringar",
+          "detail": "Cooling rice and Panchamrit offerings."
+        },
+        {
+          "title": "Extended Jaap & Poorna Ahuti",
+          "detail": "Grand havan offering followed by family Aarti."
+        }
+      ],
+      "samagri": [
+        "Complete Bhat, Panchamrit & Havan samagri",
+        "Copper kalash, red silk cloth & fresh garlands",
+        "Pure cow ghee, samidha woods, herbs & camphor"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 7100,
+          "pandits": "1 Vedic Pandit",
+          "duration": "3.5 – 4.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 11000,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "3.5 – 4.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 18800,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "How many pandits conduct Maha Mangal Puja?",
+          "answer": "Our Sampurna and Maha Anushthan packages engage 3 to 5 traditionally trained pandits depending on the selected tier."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "mangal-dosh-puja",
+        "bhat-puja",
+        "mangalnath-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 5500,
+        "offlinePrice": 7100,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Dedicated Courtyard Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "laghu-rudrabhishek",
+      "name": "Laghu Rudrabhishek",
+      "sanskritName": "लघु रुद्राभिषेक",
+      "category": "shiva-pujas",
+      "shortDescription": "Extended eleven-cycle Sri Rudram abhishek recited in unison by learned Shiva acharyas in Ujjain.",
+      "intro": "Laghu Rudrabhishek elevates the classic Rudrabhishek through synchronized group chanting of eleven complete recitations of the sacred Sri Rudram hymn.",
+      "image": "/src/assets/images/rudrabhishek_shivalinga_1798135646454.jpg",
+      "imageAlt": "Sacred abhishek stream cascading over garlanded stone Shivalinga",
+      "startingPrice": 8500,
+      "duration": "3 – 4 Hours",
+      "popularity": 87,
+      "featured": false,
+      "location": "Dedicated Shiva Pavilion, Ujjain",
+      "recommendedDays": "Shravan Mondays, Maha Shivaratri & Pradosh",
+      "muhuratNote": "Best begun at sunrise so all eleven rhythmic cycles unfold calmly in morning quiet.",
+      "about": [
+        "Traditional Shaiva liturgy describes Laghu Rudra as an uplifting collective prayer involving continuous abhishek alongside disciplined Namakam and Chamakam recitations from the Krishna Yajurveda.",
+        "Listening to five or more trained voices chant in harmony inside a stone pavilion creates an enduring meditative stillness."
+      ],
+      "significance": "Within the Jyotirlinga city of Ujjain, Laghu Rudrabhishek stands among the most cherished family offerings of gratitude and devotion to Lord Shiva.",
+      "whyPerformed": [
+        "For auspicious family milestones, birthdays, and Shravan Maas vows",
+        "To immerse the entire family in classical Yajurveda acoustic chanting"
+      ],
+      "whoShouldConsider": [
+        "Devotees seeking an extended multi-pandit Shiva abhishek experience",
+        "Families celebrating landmark anniversaries or spiritual vows"
+      ],
+      "traditionalBenefits": [
+        "Creates deep inner serenity and reverent collective focus",
+        "Preserves authentic Vedic oral chanting traditions of Ujjain"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Nyasa & Sankalp",
+          "detail": "Preparation of hands, heart, and family intention."
+        },
+        {
+          "title": "Ganesh & Kalash Sthapan",
+          "detail": "Auspicious founding prayers."
+        },
+        {
+          "title": "Eleven-Cycle Rudram Abhishek",
+          "detail": "Continuous gentle abhishek synchronized with Vedic scholars."
+        },
+        {
+          "title": "Shringar, Havan & Aarti",
+          "detail": "Bilva adornment, sacred fire offering, and prasad."
+        }
+      ],
+      "samagri": [
+        "Abundant cow milk, honey, ghee, curd & sugarcane juice",
+        "108+ fresh bilva leaves, jasmine & marigold garlands",
+        "Bhasma, chandan, incense, camphor & havan samagri"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 8500,
+          "pandits": "1 Vedic Pandit",
+          "duration": "3 – 4 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 13200,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "3 – 4 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 22500,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What is the difference between Rudrabhishek and Laghu Rudrabhishek?",
+          "answer": "Standard Rudrabhishek features a single cycle of Sri Rudram (typically 1.5–2 hours), while Laghu Rudrabhishek comprises multiple synchronized cycles chanted together by a group of Vedic scholars."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "rudrabhishek-puja",
+        "mahamrityunjaya-jaap",
+        "kaal-bhairav-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 6600,
+        "offlinePrice": 8500,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Dedicated Shiva Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "kaal-bhairav-puja",
+      "name": "Kaal Bhairav Puja",
+      "sanskritName": "काल भैरव पूजा",
+      "category": "special-anushthan",
+      "shortDescription": "Reverent protective prayers honoring Lord Kaal Bhairav, the traditional guardian deity of Ujjain.",
+      "intro": "Considered the Kotwal (guardian deity) of ancient Avanti, Lord Kaal Bhairav is deeply honored by devotees seeking fearlessness, clarity, and righteous discipline.",
+      "image": "/src/assets/images/hero_mahakaleshwar_ujjain_1798135644428.jpg",
+      "imageAlt": "Warm sunlit ancient temple architecture in Ujjain honoring guardian traditions",
+      "startingPrice": 3900,
+      "duration": "1.5 – 2.5 Hours",
+      "popularity": 86,
+      "featured": false,
+      "location": "Ujjain Heritage Precinct, Madhya Pradesh",
+      "recommendedDays": "Sundays, Ashtami (Kaal Bhairav Ashtami) & Saturdays",
+      "muhuratNote": "Morning and twilight hours carry serene devotional atmosphere for Bhairav Ashtakam chanting.",
+      "about": [
+        "In Shaiva and Shakta traditions, a pilgrimage to Ujjain is traditionally completed by paying humble respects to Lord Kaal Bhairav, the fierce yet deeply compassionate protector of dharma.",
+        "Our arrangements focus on sattvic Vedic prayers—Kaal Bhairav Ashtakam, lamp offerings, flowers, coconut, and pure vegetarian prasad—performed respectfully in keeping with temple decorum."
+      ],
+      "significance": "Honoring Kaal Bhairav reminds devotees to respect time (Kaal), stay courageous amidst uncertainty, and walk with integrity.",
+      "whyPerformed": [
+        "To seek courage, mental steadiness, and protection from restlessness",
+        "As an integral devotional observance when completing a Ujjain yatra"
+      ],
+      "whoShouldConsider": [
+        "Pilgrims wishing to include Ujjain’s guardian deity in their spiritual itinerary",
+        "Devotees seeking grounded sattvic Bhairav Ashtakam prayers"
+      ],
+      "traditionalBenefits": [
+        "Inspires fearlessness, discipline, and awareness of time",
+        "Honors Ujjain’s classical pilgrimage tradition"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Ganesh Smaran & Sankalp",
+          "detail": "Opening invocation setting respectful intent."
+        },
+        {
+          "title": "Kalash & Deepam Lighting",
+          "detail": "Sacred sesame oil diya offered in reverence."
+        },
+        {
+          "title": "Kaal Bhairav Ashtakam Recitation",
+          "detail": "Traditional Sanskrit hymn chanting with floral offerings."
+        },
+        {
+          "title": "Pushpanjali & Sattvic Prasad",
+          "detail": "Concluding Aarti and blessing thread."
+        }
+      ],
+      "samagri": [
+        "Sesame oil brass lamp, red & marigold garlands",
+        "Coconut, betel leaves, kumkum & akshat",
+        "Incense, camphor & pure sattvic sweets prasad"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 3900,
+          "pandits": "1 Vedic Pandit",
+          "duration": "1.5 – 2.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 6000,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "1.5 – 2.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 10300,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Are offerings in your arrangements strictly sattvic?",
+          "answer": "Yes. All ceremonies facilitated through our platform use strictly sattvic floral, grain, lamp, and sweet offerings."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "rudrabhishek-puja",
+        "shani-dosh-puja",
+        "baglamukhi-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 3000,
+        "offlinePrice": 3900,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Ujjain Heritage Precinct, Madhya Pradesh",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "satyanarayan-puja",
+      "name": "Satyanarayan Puja",
+      "sanskritName": "सत्यनारायण व्रत कथा",
+      "category": "daily-special-rituals",
+      "shortDescription": "Heartwarming family storytelling ceremony honoring Lord Vishnu with sacred katha, kalash puja, and panjamrit prasad.",
+      "intro": "Satyanarayan Puja celebrates truth, gratitude, and family togetherness through five beloved chapters of Puranic katha offered to Lord Vishnu.",
+      "image": "/src/assets/images/navgraha_puja_samagri_1798135646672.jpg",
+      "imageAlt": "Brass diya, copper kalash, saffron, and betel leaves prepared for Satyanarayan Puja",
+      "startingPrice": 2800,
+      "duration": "1.5 – 2 Hours",
+      "popularity": 90,
+      "featured": false,
+      "location": "Dedicated Family Puja Hall, Ujjain",
+      "recommendedDays": "Purnima (Full Moon), Ekadashi, Thursdays & family milestones",
+      "muhuratNote": "Morning or early evening hours are ideal so the entire family can sit comfortably together and listen to the katha.",
+      "about": [
+        "One of India’s most welcoming household rituals, Shri Satyanarayan Vrat Katha emphasizes truthfulness, hospitality, and sharing gratitude with loved ones.",
+        "During a Ujjain pilgrimage, hosting this puja offers children, parents, and elders an approachable, joyful ceremony full of warmth and prasad."
+      ],
+      "significance": "The word Satyanarayan literally reflects devotion to Eternal Truth. Listening to the katha gently reminds families to live with sincerity and thankfulness.",
+      "whyPerformed": [
+        "To express gratitude on anniversaries, birthdays, or reunions",
+        "On Purnima evenings or auspicious beginnings during a Ujjain visit"
+      ],
+      "whoShouldConsider": [
+        "Families traveling with children and grandparents",
+        "Couples celebrating milestones in the sacred city of Ujjain"
+      ],
+      "traditionalBenefits": [
+        "Brings joy, warmth, and shared moral storytelling to the family",
+        "Simple, welcoming ritual easy for every generation to follow"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Ganesh & Navgraha Smaran",
+          "detail": "Opening prayers and kalash consecration."
+        },
+        {
+          "title": "Vishnu Invocation & Shodashopchar",
+          "detail": "Tulsi leaves, yellow flowers, and fruit offerings."
+        },
+        {
+          "title": "Five Chapters of Katha",
+          "detail": "Calm narration of the Satyanarayan stories in Hindi or Sanskrit."
+        },
+        {
+          "title": "Aarti & Panjiri Prasad",
+          "detail": "Joyful lamp ceremony and traditional prasad sharing."
+        }
+      ],
+      "samagri": [
+        "Tulsi leaves, yellow marigold flowers & seasonal fruits",
+        "Banana leaves, copper kalash, coconut & betel leaves",
+        "Wheat flour panjiri/sheera prasad ingredients & Panchamrit",
+        "Brass diya, incense, camphor & sandalwood"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 2800,
+          "pandits": "1 Vedic Pandit",
+          "duration": "1.5 – 2 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 4300,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "1.5 – 2 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 7400,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can the katha be narrated in Hindi or English summary?",
+          "answer": "Yes. Our pandits narrate the katha warmly in clear Hindi and can share concise English explanations for visiting NRI families."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "navgraha-shanti-puja",
+        "rudrabhishek-puja",
+        "mahakal-shringar-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 2200,
+        "offlinePrice": 2800,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Dedicated Family Puja Hall, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "baglamukhi-puja",
+      "name": "Maa Baglamukhi Puja",
+      "sanskritName": "माँ बगलामुखी अनुष्ठान",
+      "category": "special-anushthan",
+      "shortDescription": "Focused Shakta Vedic ceremony dressed in auspicious yellow offerings seeking clarity, poise, and stillness of mind.",
+      "intro": "Maa Baglamukhi, revered among the Dasha Mahavidyas, represents quiet inner strength and the calming of turbulent thoughts. In Ujjain, devotees offer yellow-hued flowers and havan with deep reverence.",
+      "image": "/src/assets/images/ritual_mangal_havan_1798135645749.jpg",
+      "imageAlt": "Sacred fire ritual adorned with marigold flowers and turmeric offerings",
+      "startingPrice": 6500,
+      "duration": "3 – 4 Hours",
+      "popularity": 83,
+      "featured": false,
+      "location": "Dedicated Shakti Pavilion, Ujjain",
+      "recommendedDays": "Thursdays, Shukla Paksha Ashtami & Navratri",
+      "muhuratNote": "Morning hours between 8:00 AM and 12:00 PM are customarily favored for yellow-themed Shakta prayers.",
+      "about": [
+        "Known traditionally as Pitambara (draped in yellow), Maa Baglamukhi worship emphasizes discipline, truthful speech, and composure. Devotees commonly wear yellow attire and offer turmeric malas, yellow flowers, and mustard havan ahuti."
+      ],
+      "significance": "Ujjain’s ancient Shakta heritage—crowned by Harsiddhi Mata—gives deep resonance to disciplined Mahavidya prayers performed strictly within sattvic traditions.",
+      "whyPerformed": [
+        "To cultivate poised speech, mental clarity, and inner steadiness",
+        "As a focused traditional observance during demanding personal or professional decisions"
+      ],
+      "whoShouldConsider": [
+        "Devotees drawn to Shakta traditions and inner discipline",
+        "Families seeking calm Navratri or Thursday anushthan in Ujjain"
+      ],
+      "traditionalBenefits": [
+        "Encourages calm speech, patience, and focused discernment",
+        "Honors divine feminine grace in Ujjain’s Shakti tradition"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Yellow Altar Preparation",
+          "detail": "Consecration of the sacred space with turmeric and yellow marigolds."
+        },
+        {
+          "title": "Ganesh & Kalash Sthapan",
+          "detail": "Opening prayers and formal sankalp."
+        },
+        {
+          "title": "Mantra Jaap & Stotra",
+          "detail": "Disciplined chanting using turmeric mala."
+        },
+        {
+          "title": "Havan & Concluding Aarti",
+          "detail": "Sattvic herbal offering and prasad distribution."
+        }
+      ],
+      "samagri": [
+        "Turmeric (haldi) powder & yellow cotton/silk vastra",
+        "Fresh yellow marigold flowers & seasonal fruits",
+        "Pure cow ghee, mustard havan offerings & brass diya"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 6500,
+          "pandits": "1 Vedic Pandit",
+          "duration": "3 – 4 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 10100,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "3 – 4 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 17200,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Why is yellow color associated with this puja?",
+          "answer": "Yellow (Pitambara) symbolizes wisdom, clarity, warmth, and sattvic purity in Maa Baglamukhi tradition."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "kaal-bhairav-puja",
+        "sarva-dosh-nivaran-puja",
+        "navgraha-shanti-puja"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 5100,
+        "offlinePrice": 6500,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Dedicated Shakti Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    },
+    {
+      "slug": "mahakal-shringar-puja",
+      "name": "Shiva Shringar & Sankalp",
+      "sanskritName": "शिव श्रृंगार एवं संकल्प पूजन",
+      "category": "daily-special-rituals",
+      "shortDescription": "Graceful floral adornment, bilva arcana, and evening sandhya aarti honoring the serene beauty of Lord Shiva in Ujjain.",
+      "intro": "Designed for pilgrims who wish to celebrate Lord Shiva’s timeless presence with fragrant flowers, chandan artwork, and evening lamp hymns inside a peaceful Ujjain temple pavilion.",
+      "image": "/src/assets/images/rudrabhishek_shivalinga_1798135646454.jpg",
+      "imageAlt": "Garlanded black stone Shivalinga adorned with jasmine, marigolds, and bilva leaves",
+      "startingPrice": 2100,
+      "duration": "1 – 1.5 Hours",
+      "popularity": 88,
+      "featured": false,
+      "location": "Shiva Heritage Pavilion, Ujjain",
+      "recommendedDays": "Daily, Mondays, Pradosh & festive evenings",
+      "muhuratNote": "Evening Sandhya kala (5:00 PM – 7:30 PM) brings out the warm glow of brass lamps and floral fragrance.",
+      "about": [
+        "Not every pilgrimage calls for a long havan. Shiva Shringar & Sankalp offers a joyful, approachable celebration of bhakti—featuring fresh jasmine, marigold, bilva leaves, sandalwood paste adornment, and collective Shiva Aarti."
+      ],
+      "significance": "Celebrating beauty through flowers and flickering oil lamps mirrors Ujjain’s ancient temple arts and daily evening devotion.",
+      "whyPerformed": [
+        "As an uplifting thanksgiving ceremony during a weekend Ujjain darshan",
+        "To mark birthdays, wedding anniversaries, or first family pilgrimages"
+      ],
+      "whoShouldConsider": [
+        "First-time visitors looking for an intimate, calm evening ritual",
+        "Families with young children wishing for a shorter devotional experience"
+      ],
+      "traditionalBenefits": [
+        "Invites quiet joy, gratitude, and heartfelt connection to Ujjain",
+        "Ideal introduction to traditional temple puja etiquette"
+      ],
+      "vidhiSteps": [
+        {
+          "title": "Abhishek Snan",
+          "detail": "Gentle cleansing with pure water and rose water."
+        },
+        {
+          "title": "Chandan & Floral Shringar",
+          "detail": "Traditional tripundra and layered marigold-jasmine garlands."
+        },
+        {
+          "title": "Bilva Archana & Stotra",
+          "detail": "Chanting of Shiva Ashtottara with bilva leaf offerings."
+        },
+        {
+          "title": "Sandhya Aarti",
+          "detail": "Warm brass lamp aarti, pushpanjali, and prasad."
+        }
+      ],
+      "samagri": [
+        "Fresh marigold, jasmine & seasonal floral garlands",
+        "Bilva leaves, sandalwood paste & rose water",
+        "Brass diya, camphor, incense & sweet prasad"
+      ],
+      "includedInBooking": [
+        "Experienced, traditionally trained Vedic pandits from Ujjain",
+        "Complete fresh puja samagri, flowers, and pure ghee",
+        "Personalized sankalp in the devotee’s name and gotra",
+        "Guidance on traditional attire, timing, and ritual etiquette",
+        "Sacred prasad and blessing thread (mauli) after puja",
+        "Dedicated coordination support prior to arrival in Ujjain"
+      ],
+      "packages": [
+        {
+          "id": "essential",
+          "name": "Essential Puja",
+          "subtitle": "Individual / Couple",
+          "price": 2100,
+          "pandits": "1 Vedic Pandit",
+          "duration": "1 – 1.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Sankalp recitation with name & gotra",
+            "Core Vedic mantra chanting & Abhishek / Poojan",
+            "Fresh flowers, Kumkum, Akshat & pure ghee diya",
+            "Sacred prasad & mauli raksha sutra"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "sampurna",
+          "name": "Sampurna Vidhi",
+          "subtitle": "With Havan & Extended Chanting",
+          "price": 3300,
+          "pandits": "2 – 3 Vedic Pandits",
+          "duration": "1 – 1.5 Hours",
+          "samagriIncluded": true,
+          "includes": [
+            "Complete traditional Puja Vidhi & Kalash Sthapan",
+            "Full Navgraha & Gauri-Ganesh invocation",
+            "Dedicated Havan ceremony with herbal samagri",
+            "Remote family video glimpse on request",
+            "Prasad & blessing packet"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "maha-anushthan",
+          "name": "Maha Anushthan",
+          "subtitle": "Multi-Pandit Extended Observance",
+          "price": 5600,
+          "pandits": "5 Vedic Scholars",
+          "duration": "Extended Half-Day / Multi-Session",
+          "samagriIncluded": true,
+          "includes": [
+            "All inclusions of Sampurna Vidhi package",
+            "Extended Vedic mantra jaap count by 5 acharyas",
+            "Grand Poorna Ahuti & traditional Brahman Bhojan sankalp",
+            "Reserved comfortable seating for up to 8 family members",
+            "Dedicated coordinator support in Ujjain"
+          ],
+          "recommended": false
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is photography allowed during the floral shringar?",
+          "answer": "Yes, quiet respectful remembrance photos before or after the main sankalp are welcome inside the private pavilion."
+        }
+      ],
+      "reviews": [],
+      "relatedSlugs": [
+        "rudrabhishek-puja",
+        "satyanarayan-puja",
+        "laghu-rudrabhishek"
+      ],
+      "modeConfig": {
+        "onlineEnabled": true,
+        "offlineEnabled": true,
+        "onlinePrice": 1600,
+        "offlinePrice": 2100,
+        "onlineCapacity": 15,
+        "offlineCapacity": 6,
+        "offlineLocation": "Shiva Heritage Pavilion, Ujjain",
+        "onlineInstructions": "Join the private video session 10 minutes before the confirmed Muhurat with a clean diya, flowers, and your Gotra & Sankalp details ready.",
+        "availableTimeSlots": [
+          "Morning",
+          "Afternoon",
+          "Evening"
+        ]
+      },
+      "seo": {},
+      "isActive": true
+    }
+  ]
+}

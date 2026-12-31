@@ -1,0 +1,38 @@
+name: backend-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  syntax-import-seeddata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Syntax-check every source file
+        run: |
+          npm run check
+          for f in $(find src -name '*.js'); do node --check "$f"; done
+      - name: Import smoke test (app factory loads without a DB)
+        run: node -e "import('./src/app.js').then((m) => { m.createApp(); console.log('createApp ok'); })"
+      - name: Validate bundled seed catalogue against Mongoose schemas
+        run: |
+          node -e "
+          Promise.all([import('./src/utils/seedContentData.json', { with: { type: 'json' } }), import('./src/models/Puja.js'), import('./src/models/Category.js'), import('mongoose')]).then(async ([dj, pm, cm, mm]) => {
+            const data = dj.default;
+            const ids = new Map(data.categories.map((c) => [c.slug, new mm.default.Types.ObjectId()]));
+            let bad = 0;
+            for (const c of data.categories) { const e = new cm.Category(c).validateSync(); if (e) { bad++; console.error('CAT', c.slug, e.message); } }
+            for (const p of data.pujas) { const e = new pm.Puja({ ...p, categoryId: ids.get(p.category) }).validateSync(); if (e) { bad++; console.error('PUJA', p.slug, e.message); } }
+            console.log('seed validation errors:', bad);
+            process.exit(bad ? 1 : 0);
+          }).catch((e) => { console.error(e); process.exit(1); });
+          "
+      - name: Non-blocking dependency audit (known criticals pending major upgrades)
+        run: npm audit --audit-level=high
+        continue-on-error: true
