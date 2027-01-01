@@ -34,6 +34,7 @@ const notificationSchema = new mongoose.Schema(
         'PAYMENT_SUCCESS',
         'PAYMENT_FAILED',
         'PAYMENT_PENDING',
+        'DONATION',
         'GENERAL',
       ],
       default: 'GENERAL',

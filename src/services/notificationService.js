@@ -803,8 +803,19 @@ async function onKundliPaymentFailed({ request, payment, reason }) {
   }
 }
 
+async function createNotificationSafely(payload, context) {
+  try {
+    return await Notification.create(payload);
+  } catch (err) {
+    console.error(`[NOTIFICATION] ${context} create failed:`, err.message);
+    return null;
+  }
+}
+
 /**
  * New donation created: notify admin via Socket.IO and email.
+ * Notification persistence, socket emit, and email are isolated steps:
+ * a failure in one must never block the others.
  */
 async function onDonationCreated({ donation }) {
   const adminPayload = {
@@ -828,7 +839,7 @@ async function onDonationCreated({ donation }) {
     },
   };
 
-  await Notification.create(adminPayload);
+  await createNotificationSafely(adminPayload, 'Donation created admin alert');
 
   if (io) {
     try {
@@ -870,24 +881,9 @@ async function onDonationPaymentVerified({ donation }) {
     },
   };
 
-  const userPayload = {
-    recipientRole: 'USER',
-    recipientId: '',
-    title: `Donation Payment Verified: ${donation.donationReference}`,
-    message: `Your donation of ₹${donation.amount} is confirmed. Receipt: ${donation.receiptNumber || '—'}.`,
-    category: 'PAYMENT_SUCCESS',
-    type: 'SUCCESS',
-    bookingId: donation.donationReference,
-    entityType: 'donation',
-    entityId: donation._id ? donation._id.toString() : '',
-    metadata: {
-      donationReference: donation.donationReference,
-      amount: donation.amount,
-      receiptNumber: donation.receiptNumber,
-    },
-  };
-
-  await Notification.insertMany([adminPayload, userPayload]);
+  // Donations are guest checkouts (no user account), so there is no USER
+  // notification recipient; the donor is notified by email below / controller.
+  await createNotificationSafely(adminPayload, 'Donation payment verified admin alert');
 
   if (io) {
     try {
@@ -936,11 +932,11 @@ async function onDonationPaymentVerified({ donation }) {
  * Donation payment failed: notify donor, send failed email (idempotent).
  */
 async function onDonationPaymentFailed({ donation, reason }) {
-  const userPayload = {
-    recipientRole: 'USER',
-    recipientId: '',
+  const adminPayload = {
+    recipientRole: 'ADMIN',
+    recipientId: 'ALL_ADMINS',
     title: `Donation Payment Failed: ${donation.donationReference}`,
-    message: `Your donation of ₹${donation.amount} for ${donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi} failed: ${reason || 'Unknown reason'}.`,
+    message: `Donation of ₹${donation.amount} for ${donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi} failed: ${reason || 'Unknown reason'}.`,
     category: 'PAYMENT_FAILED',
     type: 'ERROR',
     bookingId: donation.donationReference,
@@ -953,11 +949,11 @@ async function onDonationPaymentFailed({ donation, reason }) {
     },
   };
 
-  await Notification.create(userPayload);
+  await createNotificationSafely(adminPayload, 'Donation payment failed admin alert');
 
   if (io) {
     try {
-      io.to('user:ALL_ADMINS').emit('notification:new', { ...userPayload, id: 'pending' });
+      io.to('user:ALL_ADMINS').emit('notification:new', { ...adminPayload, id: 'pending' });
     } catch (err) {
       console.error('[NOTIFICATION] Socket emit failed:', err.message);
     }

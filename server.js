@@ -6,6 +6,7 @@ import { Server as IoServer } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { User } from './src/models/User.js';
 import { Admin } from './src/models/Admin.js';
+import { verifyEmailTransport } from './src/services/emailService.js';
 
 async function startServer() {
   try {
@@ -17,6 +18,9 @@ async function startServer() {
       console.log(`[SERVER] Poojan API running on http://localhost:${env.port} (${env.nodeEnv})`);
       console.log(`[SERVER] Allowed CORS origins: ${env.allowedOrigins.join(', ')}`);
     });
+
+    // Log SMTP health at boot (non-blocking; missing/broken SMTP must not stop the API).
+    verifyEmailTransport().catch(() => {});
 
     const io = new IoServer(server, {
       cors: {

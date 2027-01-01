@@ -42,6 +42,26 @@ function wrapEmailLayout(title, bodyHtml) {
   `;
 }
 
+/**
+ * Verify SMTP reachability/auth once at startup and log the outcome, so a
+ * misconfigured live server is obvious in logs instead of silently
+ * skipping every email. Never throws.
+ */
+export async function verifyEmailTransport() {
+  if (!isSmtpConfigured()) {
+    console.warn('[EMAIL] SMTP not configured (SMTP_HOST/SMTP_USER/SMTP_PASS) — all emails will be skipped.');
+    return { ok: false, reason: 'SMTP_NOT_CONFIGURED' };
+  }
+  try {
+    await getTransporter().verify();
+    console.log(`[EMAIL] SMTP ready (${env.smtpHost}:${env.smtpPort}, from ${env.smtpFrom}).`);
+    return { ok: true };
+  } catch (err) {
+    console.error(`[EMAIL] SMTP verification failed (${env.smtpHost}:${env.smtpPort}): ${err.message}`);
+    return { ok: false, reason: 'SMTP_VERIFY_FAILED', error: err.message };
+  }
+}
+
 export async function sendEmail({ to, subject, html, text }) {
   const transporter = getTransporter();
   if (!transporter) {
