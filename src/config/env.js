@@ -95,6 +95,12 @@ export const env = {
   chatbotDefaultWhatsappNumber: process.env.CHATBOT_WHATSAPP_NUMBER || '',
   chatbotDefaultSupportEmail: process.env.CHATBOT_SUPPORT_EMAIL || '',
 
+  // Donation Module Configuration (see .env.example)
+  donationMinAmount: Number(process.env.DONATION_MIN_AMOUNT) || 501,
+  donationMaxAmount: Number(process.env.DONATION_MAX_AMOUNT) || 210000,
+  donationReceiptPrefix: process.env.DONATION_RECEIPT_PREFIX || 'UJP-DON',
+  donationReceiptYear: process.env.DONATION_RECEIPT_YEAR || 'true',
+
   // Search Engine Indexing & Webmaster Integrations (Strictly server-side — never exposed to browser)
   gscPropertyUrl: process.env.GSC_PROPERTY_URL || '',
   gscAccessToken: process.env.GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN || '',

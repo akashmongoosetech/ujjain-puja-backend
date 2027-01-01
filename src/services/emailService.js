@@ -172,7 +172,7 @@ export async function sendKundliConfirmationEmail({ to, request, supportPhone, s
        </ul>
        <p style="font-size:13px; color:#665045;">
          You can track progress anytime from your Devotee Dashboard under <strong>My Kundli Requests</strong>.
-         For help, contact ${escapeHtml(supportEmail || 'support@ujjainpuja.com')}${supportPhone ? ` or ${escapeHtml(supportPhone)}` : ''}.
+         For help, contact ${escapeHtml(supportEmail || 'support@ujjayini-pooja.sosapient.in')}${supportPhone ? ` or ${escapeHtml(supportPhone)}` : ''}.
        </p>`
     ),
   });
@@ -739,13 +739,157 @@ export async function sendAdminKundliRequestAlertEmail({ to, request }) {
          <li><strong>Place of Birth:</strong> ${escapeHtml(request.placeOfBirth)}</li>
          <li><strong>Amount:</strong> ₹${safeAmount}</li>
          <li><strong>Payment Status:</strong> ${safePaymentStatus}</li>
-         <li><strong>Request Status:</strong> ${escapeHtml(request.requestStatus)}</li>
+        <p style="font-size:12px; color:#665045;">You may retry payment from your dashboard, or contact support if you believe this is an error.</p>`
+     ),
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════════════════
+   DONATION EMAIL TEMPLATES
+   These templates are triggered only after verified Cashfree payment outcome.
+   Never triggered at donation creation time.
+   ═════════════════════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * Donation - Payment Successful email.
+ * Sent only after verified Cashfree PAID outcome.
+ */
+export async function sendDonationSuccessEmail({ to, donation, receipt }) {
+  const safeDonorName = escapeHtml(`${donation.donor?.firstName || ''} ${donation.donor?.lastName || ''}`.trim() || 'Devotee');
+  const safeDonationRef = escapeHtml(donation.donationReference || '—');
+  const safeCategory = escapeHtml((donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi || '—'));
+  const safeAmount = escapeHtml(String(donation.amount || 0));
+  const safeReceiptNumber = escapeHtml(donation.receiptNumber || '—');
+  const safePaymentDate = escapeHtml(donation.paymentCompletedAt ? new Date(donation.paymentCompletedAt).toLocaleString('en-IN') : '—');
+  const safeTransactionRef = escapeHtml(donation.cashfreePaymentId || donation.cashfreeOrderId || '—');
+  const safeMessage = escapeHtml(donation.message || '—');
+  const receiptUrl = receipt?.token
+    ? `${env.backendUrl.replace(/\/$/, '')}/api/v1/donation/receipt/${encodeURIComponent(receipt.token)}`
+    : '';
+
+  return sendEmail({
+    to,
+    subject: 'Thank You for Your Donation – UJJAYINI PUJA',
+    text: `Namaste ${safeDonorName}, thank you for your donation of ₹${safeAmount} for ${safeCategory}. Your donation reference is ${safeDonationRef}. Payment status: Successful. Receipt number: ${safeReceiptNumber}. Payment date: ${safePaymentDate}. Transaction: ${safeTransactionRef}.`,
+    html: wrapEmailLayout(
+      'Thank You for Your Donation',
+      `<p>Namaste ${safeDonorName},</p>
+       <p>Thank you for your generous contribution to Ujjain Puja. Your donation has been received and verified.</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Donation Reference:</strong> ${safeDonationRef}</li>
+         <li><strong>Category:</strong> ${safeCategory}</li>
+         <li><strong>Amount Paid:</strong> ₹${safeAmount}</li>
+         <li><strong>Payment Status:</strong> <strong style="color:#15803d;">Successful</strong></li>
+         <li><strong>Receipt Number:</strong> ${safeReceiptNumber}</li>
+         <li><strong>Transaction Reference:</strong> ${safeTransactionRef}</li>
+         <li><strong>Payment Date:</strong> ${safePaymentDate}</li>
+         ${safeMessage !== '—' ? `<li><strong>Your Message:</strong> ${safeMessage}</li>` : ''}
        </ul>
-       <p style="margin:20px 0;">
-         <a href="${adminUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">
-           View in Admin Dashboard
-         </a>
-       </p>`
+       ${receiptUrl ? `<p style="margin:20px 0;"><a href="${receiptUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">Download Donation Receipt</a></p>` : ''}
+       <p style="font-size:12px; color:#665045;">आपके सहयोग एवं दान के लिए हृदय से धन्यवाद।<br/>
+       Thank you for your generous contribution.</p>
+       <p style="font-size:11px; color:#665045;">This receipt is an acknowledgement of your donation. It does not constitute a tax exemption certificate unless the organization has the required legal registration and authorization.</p>`
+    ),
+  });
+}
+
+/**
+ * Donation - Payment Failed email.
+ * Sent only after verified Cashfree FAILED/CANCELLED outcome.
+ */
+export async function sendDonationFailedEmail({ to, donation, reason }) {
+  const safeDonorName = escapeHtml(`${donation.donor?.firstName || ''} ${donation.donor?.lastName || ''}`.trim() || 'Devotee');
+  const safeDonationRef = escapeHtml(donation.donationReference || '—');
+  const safeCategory = escapeHtml((donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi || '—'));
+  const safeAmount = escapeHtml(String(donation.amount || 0));
+  const safeReason = escapeHtml(reason || 'Payment was not completed.');
+  const safeTransactionRef = escapeHtml(donation.cashfreeOrderId || '—');
+  const retryUrl = `${env.siteUrl || env.frontendUrl || ''}/donation/failed?reference=${encodeURIComponent(donation.donationReference || '')}`;
+
+  return sendEmail({
+    to,
+    subject: `Payment Failed – Your Donation — ${safeDonationRef}`,
+    text: `Namaste ${safeDonorName}, your donation of ₹${safeAmount} for ${safeCategory} (${safeDonationRef}) has failed. Reason: ${safeReason}.`,
+    html: wrapEmailLayout(
+      'Payment Failed – Donation',
+      `<p>Namaste ${safeDonorName},</p>
+       <p>Your Cashfree payment for donation <strong>${safeDonationRef}</strong> was <strong>not successful</strong>. Your donation record exists, but payment was unsuccessful:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Donation Reference:</strong> ${safeDonationRef}</li>
+         <li><strong>Category:</strong> ${safeCategory}</li>
+         <li><strong>Amount:</strong> ₹${safeAmount}</li>
+         <li><strong>Payment Status:</strong> <strong style="color:#dc2626;">Failed</strong></li>
+         <li><strong>Transaction Reference:</strong> ${safeTransactionRef}</li>
+         <li><strong>Reason:</strong> ${safeReason}</li>
+       </ul>
+       <p style="margin:20px 0;"><a href="${retryUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">Retry Payment</a></p>
+       <p style="font-size:12px; color:#665045;">You may retry payment using the link above, or contact support if you believe this is an error.</p>`
+    ),
+  });
+}
+
+/**
+ * Admin - New Donation alert email.
+ */
+export async function sendAdminDonationAlertEmail({ to, donation }) {
+  const safeDonationRef = escapeHtml(donation.donationReference || '—');
+  const safeDonorName = escapeHtml(`${donation.donor?.firstName || ''} ${donation.donor?.lastName || ''}`.trim() || 'Devotee');
+  const safeDonorEmail = escapeHtml(donation.donor?.email || '');
+  const safeDonorMobile = escapeHtml(donation.donor?.mobile || '');
+  const safeCategory = escapeHtml((donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi || '—'));
+  const safeAmount = escapeHtml(String(donation.amount || 0));
+  const adminUrl = `${env.siteUrl || env.frontendUrl || ''}/admin/donations`;
+
+  return sendEmail({
+    to,
+    subject: `New Donation Received — ${safeDonationRef}`,
+    text: `New donation ${safeDonationRef} from ${safeDonorName} for ${safeCategory}. Amount: ₹${safeAmount}. Payment: Pending.`,
+    html: wrapEmailLayout(
+      'New Donation Received',
+      `<p>A new donation has been submitted by a devotee:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Donation Reference:</strong> ${safeDonationRef}</li>
+         <li><strong>Donor Name:</strong> ${safeDonorName}</li>
+         <li><strong>Donor Email:</strong> ${safeDonorEmail}</li>
+         <li><strong>Donor Mobile:</strong> ${safeDonorMobile}</li>
+         <li><strong>Category:</strong> ${safeCategory}</li>
+         <li><strong>Amount:</strong> ₹${safeAmount}</li>
+         <li><strong>Payment Status:</strong> Pending</li>
+       </ul>
+       <p style="margin:20px 0;"><a href="${adminUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">View in Admin Dashboard</a></p>`
+    ),
+  });
+}
+
+/**
+ * Admin - Donation Payment Success alert email.
+ */
+export async function sendAdminDonationPaymentSuccessEmail({ to, donation }) {
+  const safeDonationRef = escapeHtml(donation.donationReference || '—');
+  const safeDonorName = escapeHtml(`${donation.donor?.firstName || ''} ${donation.donor?.lastName || ''}`.trim() || 'Devotee');
+  const safeCategory = escapeHtml((donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi || '—'));
+  const safeAmount = escapeHtml(String(donation.amount || 0));
+  const safeReceiptNumber = escapeHtml(donation.receiptNumber || '—');
+  const safeTransactionRef = escapeHtml(donation.cashfreePaymentId || donation.cashfreeOrderId || '—');
+  const adminUrl = `${env.siteUrl || env.frontendUrl || ''}/admin/donations`;
+
+  return sendEmail({
+    to,
+    subject: `Donation Payment Verified — ${safeDonationRef}`,
+    text: `Donation payment of ₹${safeAmount} for ${safeCategory} (${safeDonationRef}) has been verified. Receipt: ${safeReceiptNumber}.`,
+    html: wrapEmailLayout(
+      'Donation Payment Verified',
+      `<p>A donation payment has been <strong>verified successfully</strong>:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Donation Reference:</strong> ${safeDonationRef}</li>
+         <li><strong>Donor Name:</strong> ${safeDonorName}</li>
+         <li><strong>Category:</strong> ${safeCategory}</li>
+         <li><strong>Amount Paid:</strong> ₹${safeAmount}</li>
+         <li><strong>Payment Status:</strong> <strong style="color:#15803d;">Successful</strong></li>
+         <li><strong>Receipt Number:</strong> ${safeReceiptNumber}</li>
+         <li><strong>Transaction Reference:</strong> ${safeTransactionRef}</li>
+       </ul>
+       <p style="margin:20px 0;"><a href="${adminUrl}" style="display:inline-block; background:#E87516; color:#FFFFFF; padding:12px 22px; text-decoration:none; border-radius:8px; font-weight:bold;">View in Admin Dashboard</a></p>`
     ),
   });
 }

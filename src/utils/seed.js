@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { Admin } from '../models/Admin.js';
 import { Setting } from '../models/Setting.js';
 import { Category } from '../models/Category.js';
+import { DonationCategory } from '../models/DonationCategory.js';
 import { ChatbotSettings } from '../models/ChatbotSettings.js';
 import { hashSecret } from '../services/otpService.js';
 
@@ -72,6 +73,59 @@ const DEFAULT_CATEGORIES = [
   },
 ];
 
+const DEFAULT_DONATION_CATEGORIES = [
+  {
+    slug: 'gau-seva',
+    nameHindi: 'गौ सेवा',
+    nameEnglish: 'Gau Seva',
+    descriptionEnglish: 'Care, fodder and shelter for sacred cows in Ujjain.',
+    descriptionHindi: 'उज्जैन में गौ माता की सेवा, चारा और आश्रय।',
+    purpose: 'Cow care, fodder, medicine and shelter upkeep.',
+    suggestedAmounts: [501, 1001, 5001, 11000, 21000],
+    displayOrder: 1,
+  },
+  {
+    slug: 'annadan',
+    nameHindi: 'अन्नदान',
+    nameEnglish: 'Annadan',
+    descriptionEnglish: 'Free meals for devotees and the needy.',
+    descriptionHindi: 'भक्तों और जरूरतमंदों के लिए अन्नदान।',
+    purpose: 'Bhandara, daily meals and food grain support.',
+    suggestedAmounts: [501, 1001, 5001, 11000, 21000],
+    displayOrder: 2,
+  },
+  {
+    slug: 'shiksha-sahayata',
+    nameHindi: 'शिक्षा सहायता',
+    nameEnglish: 'Education Support',
+    descriptionEnglish: 'Books, fees and learning support for underprivileged students.',
+    descriptionHindi: 'वंचित छात्रों के लिए पुस्तकें, फीस और शिक्षा सहायता।',
+    purpose: 'School fees, books and stationery for poor students.',
+    suggestedAmounts: [501, 1001, 5001, 11000, 21000],
+    displayOrder: 3,
+  },
+  {
+    slug: 'mandir-nirman',
+    nameHindi: 'मंदिर निर्माण',
+    nameEnglish: 'Mandir Development',
+    descriptionEnglish: 'Construction and upkeep of temple premises.',
+    descriptionHindi: 'मंदिर परिसर के निर्माण और रखरखाव में सहयोग।',
+    purpose: 'Temple construction, repair and maintenance.',
+    suggestedAmounts: [501, 1001, 5001, 11000, 21000],
+    displayOrder: 4,
+  },
+  {
+    slug: 'samanya-daan',
+    nameHindi: 'सामान्य दान',
+    nameEnglish: 'General Donation',
+    descriptionEnglish: 'General seva where your contribution is directed with blessings.',
+    descriptionHindi: 'सामान्य सेवा हेतु दान।',
+    purpose: 'General religious and charitable seva.',
+    suggestedAmounts: [501, 1001, 5001, 11000, 21000],
+    displayOrder: 5,
+  },
+];
+
 async function runSeed() {
   await connectDatabase();
 
@@ -128,6 +182,16 @@ async function runSeed() {
     );
   }
   console.log(`[SEED] Ensured ${DEFAULT_CATEGORIES.length} core categories.`);
+
+  // 4. Seed default donation categories idempotently
+  for (const cat of DEFAULT_DONATION_CATEGORIES) {
+    await DonationCategory.findOneAndUpdate(
+      { slug: cat.slug },
+      { $setOnInsert: cat },
+      { upsert: true, new: true }
+    );
+  }
+  console.log(`[SEED] Ensured ${DEFAULT_DONATION_CATEGORIES.length} donation categories.`);
 
   await disconnectDatabase();
   console.log('[SEED] Completed.');

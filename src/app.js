@@ -23,6 +23,9 @@ import miscRoutes from './routes/miscRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import adminChatRoutes from './routes/adminChatRoutes.js';
 import adminPaymentRoutes from './routes/adminPaymentRoutes.js';
+import donationRoutes from './routes/donationRoutes.js';
+import adminDonationRoutes from './routes/adminDonationRoutes.js';
+import adminDonationCategoryRoutes from './routes/adminDonationCategoryRoutes.js';
 import blogRoutes from './routes/blogRoutes.js';
 import adminBlogRoutes from './routes/adminBlogRoutes.js';
 import adminBlogCommentRoutes from './routes/adminBlogCommentRoutes.js';
@@ -108,13 +111,14 @@ export function createApp() {
     express.json({
       limit: '5mb',
       verify(req, _res, buf) {
-        if (
-          req.originalUrl &&
-          (req.originalUrl.includes('/payments/webhook') ||
-            req.originalUrl.includes('/kundli/payment/webhook'))
-        ) {
-          req.rawBody = buf.toString('utf8');
-        }
+          if (
+            req.originalUrl &&
+            (req.originalUrl.includes('/payments/webhook') ||
+              req.originalUrl.includes('/kundli/payment/webhook') ||
+              req.originalUrl.includes('/donation/webhook'))
+          ) {
+            req.rawBody = buf.toString('utf8');
+          }
       },
     })
   );
@@ -179,6 +183,9 @@ export function createApp() {
   app.use('/api/v1/seo', seoRoutes);
   app.use('/api/v1/admin/seo', adminSeoRoutes);
   app.use('/api/v1/admin/website-seo', adminSeoRoutes);
+  app.use('/api/v1/donation', donationRoutes);
+  app.use('/api/v1/admin/donations', adminDonationRoutes);
+  app.use('/api/v1/admin/donation-categories', adminDonationCategoryRoutes);
   // Direct /api/* aliases matching REST specification
   app.use('/api/taxi-bookings', localTaxiRoutes);
   app.use('/api/admin/taxi-bookings', adminLocalTaxiRoutes);

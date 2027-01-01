@@ -4,7 +4,7 @@
  * Zero fabricated search volumes, rankings, traffic, or reviews.
  */
 
-export const DEFAULT_SITE_URL = 'https://ujjainpuja.com';
+export const DEFAULT_SITE_URL = 'https://ujjayini-pooja.sosapient.in';
 
 export const STATIC_INDEXABLE_ROUTES = [
   { path: '/', label: 'Homepage', changefreq: 'weekly', priority: 1.0 },

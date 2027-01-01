@@ -17,11 +17,15 @@ import {
   sendPujaPaymentFailedEmail,
   sendKundliPaymentSuccessEmail,
   sendKundliPaymentFailedEmail,
+  sendDonationSuccessEmail,
+  sendDonationFailedEmail,
+  sendAdminDonationAlertEmail,
+  sendAdminDonationPaymentSuccessEmail,
 } from './emailService.js';
 
 const io = global.io;
 
-const ADMIN_EMAIL = process.env.ADMIN_NOTIFICATION_EMAIL || 'admin@ujjainpuja.com';
+const ADMIN_EMAIL = process.env.ADMIN_NOTIFICATION_EMAIL || 'admin@ujjayini-pooja.sosapient.in';
 
 function toRoom(role, id) {
   return role === 'ADMIN' ? 'user:ALL_ADMINS' : `user:${id}`;
@@ -799,6 +803,193 @@ async function onKundliPaymentFailed({ request, payment, reason }) {
   }
 }
 
+/**
+ * New donation created: notify admin via Socket.IO and email.
+ */
+async function onDonationCreated({ donation }) {
+  const adminPayload = {
+    recipientRole: 'ADMIN',
+    recipientId: 'ALL_ADMINS',
+    title: `New Donation: ${donation.donationReference}`,
+    message: `${donation.donor.firstName} ${donation.donor.lastName} donated ₹${donation.amount} for ${donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi}.`,
+    category: 'DONATION',
+    type: 'INFO',
+    bookingId: donation.donationReference,
+    entityType: 'donation',
+    entityId: donation._id ? donation._id.toString() : '',
+    metadata: {
+      donationReference: donation.donationReference,
+      customerName: `${donation.donor.firstName} ${donation.donor.lastName}`,
+      customerEmail: donation.donor.email,
+      customerMobile: donation.donor.mobile,
+      category: donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi,
+      amount: donation.amount,
+      paymentStatus: donation.paymentStatus,
+    },
+  };
+
+  await Notification.create(adminPayload);
+
+  if (io) {
+    try {
+      io.to('user:ALL_ADMINS').emit('notification:new', { ...adminPayload, id: 'pending' });
+      io.to('user:ALL_ADMINS').emit('notification:unread-count', {
+        count: await getUnreadCount('ADMIN', 'ALL_ADMINS'),
+      });
+    } catch (err) {
+      console.error('[NOTIFICATION] Socket emit failed:', err.message);
+    }
+  }
+
+  const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || 'admin@ujjayini-pooja.sosapient.in';
+  sendAdminDonationAlertEmail({ to: adminEmail, donation }).catch((err) =>
+    console.error('[NOTIFICATION] Admin donation email failed:', err.message)
+  );
+}
+
+/**
+ * Donation payment verified: notify admin + donor, send success email (idempotent).
+ */
+async function onDonationPaymentVerified({ donation }) {
+  const adminPayload = {
+    recipientRole: 'ADMIN',
+    recipientId: 'ALL_ADMINS',
+    title: `Donation Payment Verified: ${donation.donationReference}`,
+    message: `₹${donation.amount} verified via Cashfree for ${donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi}.`,
+    category: 'PAYMENT_SUCCESS',
+    type: 'SUCCESS',
+    bookingId: donation.donationReference,
+    entityType: 'donation',
+    entityId: donation._id ? donation._id.toString() : '',
+    metadata: {
+      donationReference: donation.donationReference,
+      customerName: `${donation.donor.firstName} ${donation.donor.lastName}`,
+      amount: donation.amount,
+      orderId: donation.cashfreeOrderId,
+      transactionReference: donation.cashfreePaymentId,
+    },
+  };
+
+  const userPayload = {
+    recipientRole: 'USER',
+    recipientId: '',
+    title: `Donation Payment Verified: ${donation.donationReference}`,
+    message: `Your donation of ₹${donation.amount} is confirmed. Receipt: ${donation.receiptNumber || '—'}.`,
+    category: 'PAYMENT_SUCCESS',
+    type: 'SUCCESS',
+    bookingId: donation.donationReference,
+    entityType: 'donation',
+    entityId: donation._id ? donation._id.toString() : '',
+    metadata: {
+      donationReference: donation.donationReference,
+      amount: donation.amount,
+      receiptNumber: donation.receiptNumber,
+    },
+  };
+
+  await Notification.insertMany([adminPayload, userPayload]);
+
+  if (io) {
+    try {
+      io.to('user:ALL_ADMINS').emit('notification:new', { ...adminPayload, id: 'pending' });
+      io.to('user:ALL_ADMINS').emit('notification:unread-count', {
+        count: await getUnreadCount('ADMIN', 'ALL_ADMINS'),
+      });
+    } catch (err) {
+      console.error('[NOTIFICATION] Socket emit failed:', err.message);
+    }
+  }
+
+  // Idempotent donation success email: send only if emailStatus is PENDING
+  if (donation.emailStatus === 'PENDING' && donation.donor.email) {
+    try {
+      const result = await sendDonationSuccessEmail({
+        to: donation.donor.email,
+        donation,
+        receipt: donation.receiptNumber ? { receiptNumber: donation.receiptNumber, token: '' } : null,
+      });
+      if (result.delivered) {
+        await Donation.findByIdAndUpdate(donation._id, {
+          $set: { emailStatus: 'SENT' },
+          $push: {
+            auditEvents: {
+              event: 'email_sent',
+              timestamp: new Date(),
+              source: 'smtp',
+              details: { to: donation.donor.email, delivered: true },
+            },
+          },
+        });
+      }
+    } catch (err) {
+      console.error('[NOTIFICATION] Donation payment success email failed:', err.message);
+    }
+  }
+
+  const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || 'admin@ujjayini-pooja.sosapient.in';
+  sendAdminDonationPaymentSuccessEmail({ to: adminEmail, donation }).catch((err) =>
+    console.error('[NOTIFICATION] Admin donation success email failed:', err.message)
+  );
+}
+
+/**
+ * Donation payment failed: notify donor, send failed email (idempotent).
+ */
+async function onDonationPaymentFailed({ donation, reason }) {
+  const userPayload = {
+    recipientRole: 'USER',
+    recipientId: '',
+    title: `Donation Payment Failed: ${donation.donationReference}`,
+    message: `Your donation of ₹${donation.amount} for ${donation.categorySnapshot?.nameEnglish || donation.categorySnapshot?.nameHindi} failed: ${reason || 'Unknown reason'}.`,
+    category: 'PAYMENT_FAILED',
+    type: 'ERROR',
+    bookingId: donation.donationReference,
+    entityType: 'donation',
+    entityId: donation._id ? donation._id.toString() : '',
+    metadata: {
+      donationReference: donation.donationReference,
+      amount: donation.amount,
+      failureReason: reason,
+    },
+  };
+
+  await Notification.create(userPayload);
+
+  if (io) {
+    try {
+      io.to('user:ALL_ADMINS').emit('notification:new', { ...userPayload, id: 'pending' });
+    } catch (err) {
+      console.error('[NOTIFICATION] Socket emit failed:', err.message);
+    }
+  }
+
+  // Idempotent donation failed email
+  if (donation.emailStatus === 'PENDING' && donation.donor.email) {
+    try {
+      const result = await sendDonationFailedEmail({
+        to: donation.donor.email,
+        donation,
+        reason: reason || 'Payment was not completed.',
+      });
+      if (result.delivered) {
+        await Donation.findByIdAndUpdate(donation._id, {
+          $set: { emailStatus: 'SENT' },
+          $push: {
+            auditEvents: {
+              event: 'email_sent',
+              timestamp: new Date(),
+              source: 'smtp',
+              details: { to: donation.donor.email, delivered: true },
+            },
+          },
+        });
+      }
+    } catch (err) {
+      console.error('[NOTIFICATION] Donation payment failed email failed:', err.message);
+    }
+  }
+}
+
 export {
   createNotification,
   getUnreadCount,
@@ -817,4 +1008,7 @@ export {
   onKundliPaymentFailed,
   onPaymentVerified,
   onPaymentFailed,
+  onDonationCreated,
+  onDonationPaymentVerified,
+  onDonationPaymentFailed,
 };
