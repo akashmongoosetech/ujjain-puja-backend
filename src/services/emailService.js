@@ -1,89 +1,199 @@
-import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
+import { EmailLog } from '../models/EmailLog.js';
 
-let cachedTransporter = null;
-
-function isSmtpConfigured() {
-  return Boolean(env.smtpHost && env.smtpUser && env.smtpPass);
+function isBrevoConfigured() {
+  return Boolean(env.brevoApiKey && env.emailFrom);
 }
 
-function getTransporter() {
-  if (!isSmtpConfigured()) return null;
-  if (!cachedTransporter) {
-    cachedTransporter = nodemailer.createTransport({
-      host: env.smtpHost,
-      port: env.smtpPort,
-      secure: env.smtpSecure,
-      auth: {
-        user: env.smtpUser,
-        pass: env.smtpPass,
-      },
-    });
-  }
-  return cachedTransporter;
+function getSender() {
+  return { name: env.emailFromName || 'Ujjayini Puja', email: env.emailFrom };
 }
 
-function wrapEmailLayout(title, bodyHtml) {
-  return `
-    <div style="font-family: Arial, sans-serif; background:#FFF9F0; padding:24px; color:#35251D;">
-      <div style="max-width:560px; margin:0 auto; background:#FFFFFF; border:1px solid #E5DDD0; border-radius:12px; overflow:hidden;">
-        <div style="background:#701F27; color:#FFFFFF; padding:18px 24px;">
-          <h1 style="margin:0; font-size:20px;">Ujjain Puja</h1>
-        </div>
-        <div style="padding:24px;">
-          <h2 style="margin:0 0 12px; color:#701F27; font-size:18px;">${title}</h2>
-          ${bodyHtml}
-        </div>
-        <div style="padding:14px 24px; background:#FAF7F2; border-top:1px solid #E5DDD0; font-size:12px; color:#665045;">
-          Jai Shri Mahakal · Automated notification from Ujjain Puja
-        </div>
-      </div>
-    </div>
-  `;
+function getReplyTo(replyTo) {
+  return replyTo || env.emailReplyTo || env.emailFrom;
 }
 
 /**
- * Verify SMTP reachability/auth once at startup and log the outcome, so a
- * misconfigured live server is obvious in logs instead of silently
- * skipping every email. Never throws.
+ * Verify Brevo API reachability/auth once at startup and log the outcome.
+ * Never throws.
  */
 export async function verifyEmailTransport() {
-  if (!isSmtpConfigured()) {
-    console.warn('[EMAIL] SMTP not configured (SMTP_HOST/SMTP_USER/SMTP_PASS) — all emails will be skipped.');
-    return { ok: false, reason: 'SMTP_NOT_CONFIGURED' };
+  if (!isBrevoConfigured()) {
+    console.warn('[EMAIL] Brevo not configured (BREVO_API_KEY/EMAIL_FROM) — all emails will be skipped.');
+    return { ok: false, reason: 'BREVO_NOT_CONFIGURED' };
   }
   try {
-    await getTransporter().verify();
-    console.log(`[EMAIL] SMTP ready (${env.smtpHost}:${env.smtpPort}, from ${env.smtpFrom}).`);
+    const res = await fetch('https://api.brevo.com/v3/account', {
+      method: 'GET',
+      headers: { 'api-key': env.brevoApiKey, accept: 'application/json' },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) {
+      console.error(`[EMAIL] Brevo verification failed: HTTP ${res.status}`);
+      return { ok: false, reason: 'BREVO_VERIFY_FAILED', status: res.status };
+    }
+    console.log(`[EMAIL] Brevo ready (from ${env.emailFrom}).`);
     return { ok: true };
   } catch (err) {
-    console.error(`[EMAIL] SMTP verification failed (${env.smtpHost}:${env.smtpPort}): ${err.message}`);
-    return { ok: false, reason: 'SMTP_VERIFY_FAILED', error: err.message };
+    console.error(`[EMAIL] Brevo verification failed: ${err.message}`);
+    return { ok: false, reason: 'BREVO_VERIFY_FAILED', error: err.message };
   }
 }
 
-export async function sendEmail({ to, subject, html, text }) {
-  const transporter = getTransporter();
-  if (!transporter) {
-    console.warn(`[EMAIL] SMTP not configured — skipped sending "${subject}" to ${to}`);
-    return { delivered: false, reason: 'SMTP_NOT_CONFIGURED' };
-  }
+const MAX_RETRIES = 3;
+const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
+
+async function recordLog(fields, logId) {
   try {
-    const info = await transporter.sendMail({
-      from: env.smtpFrom,
-      to,
-      subject,
-      text,
-      html,
-    });
-    return { delivered: true, messageId: info.messageId };
+    if (logId) await EmailLog.findByIdAndUpdate(logId, fields);
+    else await EmailLog.create(fields);
   } catch (err) {
-    // A misconfigured/unreachable SMTP host must never fail the calling
-    // request (registration, booking, ...) after the DB write succeeded.
-    console.warn(`[EMAIL] send failed for "${subject}" to ${to}: ${err.message}`);
-    return { delivered: false, reason: 'SMTP_SEND_FAILED' };
+    console.error('[EMAIL] EmailLog write failed:', err.message);
   }
 }
+
+async function sendBrevoRequest(payload, logId, eventType, recipient, subject) {
+  let lastError = null;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
+    if (attempt > 0) {
+      const delay = Math.min(1000 * Math.pow(2, attempt - 1), 8000);
+      await new Promise((r) => setTimeout(r, delay));
+    }
+    try {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': env.brevoApiKey,
+          'content-type': 'application/json',
+          accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        await recordLog(
+          { status: 'accepted_by_provider', messageId: data.messageId || data.message_id || null, errorSummary: '' },
+          logId
+        );
+        return { delivered: true, messageId: data.messageId || data.message_id || null };
+      }
+      // Permanent failures: do not retry
+      if (!RETRYABLE_STATUSES.has(res.status)) {
+        console.warn(`[EMAIL] Brevo rejected (${res.status}): ${JSON.stringify(data)}`);
+        await recordLog(
+          { status: 'failed', errorSummary: `HTTP ${res.status}: ${data.message || data.code || 'rejected'}` },
+          logId
+        );
+        return { delivered: false, reason: 'BREVO_REJECTED', status: res.status, error: data.message || data.code };
+      }
+      lastError = new Error(`HTTP ${res.status}: ${data.message || ''}`);
+      // retry
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  console.warn(`[EMAIL] Brevo send failed after retries: ${lastError?.message}`);
+  await recordLog(
+    { status: 'failed', errorSummary: `Retry exhausted: ${lastError?.message || 'unknown'}` },
+    logId
+  );
+  return { delivered: false, reason: 'BREVO_SEND_FAILED', error: lastError?.message };
+}
+
+export async function sendContactEnquiryNotificationEmail({ to, enquiry, replyTo }) {
+  const safeName = escapeHtml(enquiry.name);
+  const safeEmail = escapeHtml(enquiry.email);
+  const safePhone = escapeHtml(enquiry.phone);
+  const safeSubject = escapeHtml(enquiry.subject);
+  const safeMessage = escapeHtml(enquiry.message);
+  return sendEmail({
+    to,
+    replyTo: replyTo || enquiry.email,
+    subject: `New Contact Enquiry — ${enquiry.subject}`,
+    text: `New contact enquiry from ${enquiry.name} (${enquiry.email}, ${enquiry.phone}): ${enquiry.subject}\n\n${enquiry.message}`,
+    html: wrapEmailLayout(
+      'New Contact Enquiry',
+      `<p>A new contact enquiry has been submitted:</p>
+       <ul style="line-height:1.8;">
+         <li><strong>Name:</strong> ${safeName}</li>
+         <li><strong>Email:</strong> ${safeEmail}</li>
+         <li><strong>Phone:</strong> ${safePhone}</li>
+         <li><strong>Subject:</strong> ${safeSubject}</li>
+         <li><strong>Message:</strong> ${safeMessage}</li>
+       </ul>`
+    ),
+  });
+}
+
+export async function sendContactEnquiryAcknowledgmentEmail({ to, enquiry, replyTo }) {
+  const safeName = escapeHtml(enquiry.name);
+  return sendEmail({
+    to,
+    replyTo: replyTo || 'admin@sosapient.in',
+    subject: `We Received Your Enquiry — Ujjain Puja`,
+    text: `Namaste ${enquiry.name}, thank you for contacting Ujjain Puja. We received your enquiry "${enquiry.subject}" and will respond shortly.`,
+    html: wrapEmailLayout(
+      'We Received Your Enquiry',
+      `<p>Namaste ${safeName},</p>
+       <p>Thank you for contacting Ujjain Puja. We have received your enquiry and our team will respond shortly.</p>`
+    ),
+  });
+}
+
+export async function sendEmail({ to, subject, html, text, replyTo, cc, bcc, attachments, eventType }) {
+  if (!isBrevoConfigured()) {
+    console.warn(`[EMAIL] Brevo not configured — skipped sending "${subject}" to ${to}`);
+    try {
+      await EmailLog.create({
+        eventType: eventType || 'general',
+        recipient: Array.isArray(to) ? String(to[0]) : String(to),
+        subject,
+        provider: 'brevo',
+        status: 'failed',
+        errorSummary: 'BREVO_NOT_CONFIGURED',
+      });
+    } catch (err) {
+      console.error('[EMAIL] EmailLog create failed:', err.message);
+    }
+    return { delivered: false, reason: 'BREVO_NOT_CONFIGURED' };
+  }
+  const recipients = (Array.isArray(to) ? to : [to])
+    .filter(Boolean)
+    .map((email) => String(email).trim());
+  if (recipients.length === 0) {
+    console.warn(`[EMAIL] No recipients — skipped "${subject}"`);
+    return { delivered: false, reason: 'NO_RECIPIENTS' };
+  }
+  const primaryRecipient = recipients[0];
+  let logId = null;
+  try {
+    const log = await EmailLog.create({
+      eventType: eventType || 'general',
+      recipient: primaryRecipient,
+      subject,
+      provider: 'brevo',
+      status: 'queued',
+    });
+    logId = log._id;
+  } catch (err) {
+    console.error('[EMAIL] EmailLog create failed:', err.message);
+  }
+
+  const payload = {
+    sender: getSender(),
+    to: recipients.map((email) => ({ email })),
+    subject,
+    htmlContent: html,
+    textContent: text,
+    replyTo: { email: getReplyTo(replyTo) },
+  };
+  if (cc) payload.cc = (Array.isArray(cc) ? cc : [cc]).filter(Boolean).map((e) => ({ email: String(e).trim() }));
+  if (bcc) payload.bcc = (Array.isArray(bcc) ? bcc : [bcc]).filter(Boolean).map((e) => ({ email: String(e).trim() }));
+  if (attachments && attachments.length) payload.attachment = attachments;
+  return sendBrevoRequest(payload, logId, eventType, primaryRecipient, subject);
+}
+
 
 export async function sendVerificationOtpEmail({ to, firstName, otp }) {
   return sendEmail({
@@ -178,7 +288,7 @@ export async function sendKundliConfirmationEmail({ to, request, supportPhone, s
   return sendEmail({
     to,
     subject: `Kundli Request Confirmed (${request.requestId}) – Ujjain Puja`,
-    text: `Namaste ${request.firstName} ${request.lastName}, your payment of ₹${request.amount} INR for Janam Kundli request ${request.requestId} is verified. Status: ${request.requestStatus}. Support: ${supportEmail || env.smtpFrom} ${supportPhone || ''}`.trim(),
+    text: `Namaste ${request.firstName} ${request.lastName}, your payment of ₹${request.amount} INR for Janam Kundli request ${request.requestId} is verified. Status: ${request.requestStatus}. Support: ${supportEmail || env.emailFrom} ${supportPhone || ''}`.trim(),
     html: wrapEmailLayout(
       'Kundli Request Confirmed',
       `<p>Namaste ${escapeHtml(request.firstName)} ${escapeHtml(request.lastName)},</p>

@@ -456,7 +456,7 @@ export const verifyDonationPayment = asyncHandler(async (req, res) => {
         donation.auditEvents.push({
           event: donation.emailStatus === 'SENT' ? 'email_sent' : 'email_failed',
           timestamp: new Date(),
-          source: 'smtp',
+          source: 'brevo',
           details: { to: emailTo, delivered: result.delivered },
         });
         await donation.save();
@@ -465,7 +465,7 @@ export const verifyDonationPayment = asyncHandler(async (req, res) => {
         donation.auditEvents.push({
           event: 'email_failed',
           timestamp: new Date(),
-          source: 'smtp',
+          source: 'brevo',
           details: { error: err.message },
         });
         await donation.save();
@@ -502,11 +502,11 @@ export const verifyDonationPayment = asyncHandler(async (req, res) => {
           try {
             await sendDonationFailedEmail({ to: emailTo, donation: donation.toJSON(), reason: outcome.reason || 'Payment not completed.' });
             donation.emailStatus = 'SENT';
-            donation.auditEvents.push({ event: 'email_sent', timestamp: new Date(), source: 'smtp', details: { to: emailTo } });
+            donation.auditEvents.push({ event: 'email_sent', timestamp: new Date(), source: 'brevo', details: { to: emailTo } });
             await donation.save();
           } catch (err) {
             donation.emailStatus = 'FAILED';
-            donation.auditEvents.push({ event: 'email_failed', timestamp: new Date(), source: 'smtp', details: { error: err.message } });
+            donation.auditEvents.push({ event: 'email_failed', timestamp: new Date(), source: 'brevo', details: { error: err.message } });
             await donation.save();
           }
         }
@@ -664,13 +664,13 @@ export const handleDonationWebhook = asyncHandler(async (req, res) => {
         donation.auditEvents.push({
           event: donation.emailStatus === 'SENT' ? 'email_sent' : 'email_failed',
           timestamp: new Date(),
-          source: 'smtp',
+          source: 'brevo',
           details: { to: emailTo, delivered: result.delivered },
         });
         await donation.save();
       } catch (err) {
         donation.emailStatus = 'FAILED';
-        donation.auditEvents.push({ event: 'email_failed', timestamp: new Date(), source: 'smtp', details: { error: err.message } });
+        donation.auditEvents.push({ event: 'email_failed', timestamp: new Date(), source: 'brevo', details: { error: err.message } });
         await donation.save();
       }
     }
@@ -697,11 +697,11 @@ export const handleDonationWebhook = asyncHandler(async (req, res) => {
           try {
             await sendDonationFailedEmail({ to: emailTo, donation: donation.toJSON(), reason: outcome.reason || 'Payment not completed.' });
             donation.emailStatus = 'SENT';
-            donation.auditEvents.push({ event: 'email_sent', timestamp: new Date(), source: 'smtp', details: { to: emailTo } });
+            donation.auditEvents.push({ event: 'email_sent', timestamp: new Date(), source: 'brevo', details: { to: emailTo } });
             await donation.save();
           } catch (err) {
             donation.emailStatus = 'FAILED';
-            donation.auditEvents.push({ event: 'email_failed', timestamp: new Date(), source: 'smtp', details: { error: err.message } });
+            donation.auditEvents.push({ event: 'email_failed', timestamp: new Date(), source: 'brevo', details: { error: err.message } });
             await donation.save();
           }
         }

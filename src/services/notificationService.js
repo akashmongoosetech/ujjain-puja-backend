@@ -911,7 +911,7 @@ async function onDonationPaymentVerified({ donation }) {
             auditEvents: {
               event: 'email_sent',
               timestamp: new Date(),
-              source: 'smtp',
+              source: 'brevo',
               details: { to: donation.donor.email, delivered: true },
             },
           },
@@ -974,7 +974,7 @@ async function onDonationPaymentFailed({ donation, reason }) {
             auditEvents: {
               event: 'email_sent',
               timestamp: new Date(),
-              source: 'smtp',
+              source: 'brevo',
               details: { to: donation.donor.email, delivered: true },
             },
           },

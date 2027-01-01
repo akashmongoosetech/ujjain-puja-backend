@@ -37,13 +37,12 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   jwtCookieName: process.env.JWT_COOKIE_NAME || 'poojan_token',
 
-  smtpHost: process.env.SMTP_HOST || '',
-  smtpPort: Number(process.env.SMTP_PORT) || 587,
-  smtpSecure: process.env.SMTP_SECURE === 'true',
-  smtpUser: process.env.SMTP_USER || '',
-  smtpPass: process.env.SMTP_PASS || '',
-  smtpFrom: process.env.SMTP_FROM || 'Ujjain Puja <noreply@ujjayini-pooja.sosapient.in>',
-
+  // Brevo Transactional Email API (HTTPS API only — no SMTP relay, no Gmail)
+  brevoApiKey: process.env.BREVO_API_KEY || '',
+  emailFrom: process.env.EMAIL_FROM || 'admin@sosapient.in',
+  emailFromName: process.env.EMAIL_FROM_NAME || 'Ujjayini Puja',
+  adminEmail: process.env.ADMIN_EMAIL || 'admin@sosapient.in',
+  emailReplyTo: process.env.EMAIL_REPLY_TO || 'admin@sosapient.in',
   otpExpiryMinutes: Number(process.env.OTP_EXPIRY_MINUTES) || 5,
   otpResendCooldownSeconds: Number(process.env.OTP_RESEND_COOLDOWN_SECONDS) || 30,
   otpMaxAttempts: Number(process.env.OTP_MAX_ATTEMPTS) || 5,
