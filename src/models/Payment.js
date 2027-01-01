@@ -210,4 +210,14 @@ paymentSchema.index(
   }
 );
 
+// Prevent duplicate PAID payments for the same Cashfree order (CRIT-003)
+paymentSchema.index(
+  { cfOrderId: 1, status: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: 'PAID' },
+    name: 'unique_paid_payment_per_cforder',
+  }
+);
+
 export const Payment = mongoose.model('Payment', paymentSchema);

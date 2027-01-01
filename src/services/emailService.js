@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { EmailLog } from '../models/EmailLog.js';
+import { BUSINESS } from '../config/business.js';
 
 function wrapEmailLayout(title, bodyHtml) {
   return `
@@ -276,6 +277,66 @@ export async function sendBookingConfirmationEmail({ to, booking }) {
   });
 }
 
+function wrapEmailLayout(title, contentHtml) {
+  const siteName = BUSINESS.brandName;
+  const siteUrl = BUSINESS.seo.url;
+  const supportEmail = BUSINESS.email.primary;
+  const supportPhone = BUSINESS.phone.display;
+  const supportPhoneHref = BUSINESS.phone.href;
+  const whatsappHref = BUSINESS.whatsapp.href;
+  const address = BUSINESS.address.full;
+  const year = new Date().getFullYear();
+  return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(title)}</title>
+</head>
+<body style="margin:0; padding:0; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background:#f5f0eb; color:#35251D;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f0eb; padding:40px 20px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width:600px; background:#FFFFFF; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(112,31,39,0.08);">
+          <!-- Header -->
+          <tr>
+            <td style="background:linear-gradient(135deg, #701F27 0%, #E87516 100%); padding:32px 24px; text-align:center;">
+              <h1 style="margin:0; font-size:24px; font-weight:700; color:#FFFFFF; letter-spacing:0.5px;">${escapeHtml(siteName)}</h1>
+              <p style="margin:8px 0 0; font-size:13px; color:#FFE8D6; font-weight:500;">${escapeHtml(title)}</p>
+            </td>
+          </tr>
+          <!-- Content -->
+          <tr>
+            <td style="padding:32px 28px; line-height:1.6; color:#35251D;">
+              ${contentHtml}
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td style="background:#FAF6F3; padding:24px 28px; text-align:center; border-top:1px solid #E8DCCC;">
+              <p style="margin:0 0 8px; font-size:12px; color:#665045;">© ${year} ${escapeHtml(siteName)}. All rights reserved.</p>
+              <p style="margin:0 0 4px; font-size:12px; color:#665045;">
+                <a href="${escapeHtml(siteUrl)}" style="color:#E87516; text-decoration:none;">Visit Website</a>
+              </p>
+              <p style="margin:0 0 4px; font-size:12px; color:#665045;">
+                <a href="${escapeHtml(supportPhoneHref)}" style="color:#E87516; text-decoration:none;">${escapeHtml(supportPhone)}</a> ·
+                <a href="${escapeHtml(whatsappHref)}" target="_blank" style="color:#E87516; text-decoration:none;">WhatsApp</a> ·
+                <a href="mailto:${escapeHtml(supportEmail)}" style="color:#E87516; text-decoration:none;">${escapeHtml(supportEmail)}</a>
+              </p>
+              <p style="margin:0 0 4px; font-size:11px; color:#99806D;">${escapeHtml(address)}</p>
+              <p style="margin:12px 0 0; font-size:11px; color:#99806D;">This email was sent to you regarding your activity on ${escapeHtml(siteName)}. If you did not initiate this, please contact support.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+}
+
 function escapeHtml(value) {
   return String(value || '')
     .replace(/&/g, '&amp;')
@@ -321,7 +382,7 @@ export async function sendKundliConfirmationEmail({ to, request, supportPhone, s
        </ul>
        <p style="font-size:13px; color:#665045;">
          You can track progress anytime from your Devotee Dashboard under <strong>My Kundli Requests</strong>.
-         For help, contact ${escapeHtml(supportEmail || 'support@ujjayini-pooja.sosapient.in')}${supportPhone ? ` or ${escapeHtml(supportPhone)}` : ''}.
+         For help, contact ${escapeHtml(supportEmail || BUSINESS.email.primary)}${supportPhone ? ` or ${escapeHtml(supportPhone)}` : ''}.
        </p>`
     ),
   });
@@ -342,7 +403,7 @@ export async function sendKundliStatusUpdateEmail({ to, request, note, supportEm
         <p>Your Janam Kundli request <strong>${escapeHtml(request.requestId)}</strong> has moved to status <strong>${escapeHtml(request.requestStatus)}</strong>.</p>
         ${note ? `<p style="font-size:13px; color:#35251D;"><strong>Update:</strong> ${escapeHtml(note)}</p>` : ''}
         ${deliveredNote}
-        <p style="font-size:13px; color:#665045;">Sign in to your dashboard under <strong>My Kundli Requests</strong> to view full details${request.requestStatus === 'DELIVERED' ? ' and access your completed Kundli link' : ''}. Need help? Email ${escapeHtml(supportEmail || 'support@ujjayini-pooja.sosapient.in')}.</p>`
+        <p style="font-size:13px; color:#665045;">Sign in to your dashboard under <strong>My Kundli Requests</strong> to view full details${request.requestStatus === 'DELIVERED' ? ' and access your completed Kundli link' : ''}. Need help? Email ${escapeHtml(supportEmail || BUSINESS.email.primary)}.</p>`
     ),
   });
 }

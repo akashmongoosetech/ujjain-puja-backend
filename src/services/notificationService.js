@@ -1,5 +1,6 @@
 import { Notification } from '../models/Notification.js';
 import { KundliRequest } from '../models/KundliRequest.js';
+import { Donation } from '../models/Donation.js';
 import {
   sendPujaBookingConfirmationEmail,
   sendAdminPujaBookingAlertEmail,
@@ -23,7 +24,15 @@ import {
   sendAdminDonationPaymentSuccessEmail,
 } from './emailService.js';
 
-const io = global.io;
+let io = null;
+
+/**
+ * Set the Socket.IO instance (called from server.js at startup).
+ * This avoids global.io dependency for better testability and serverless compatibility.
+ */
+export function setSocketIO(socketIOInstance) {
+  io = socketIOInstance;
+}
 
 const ADMIN_EMAIL = process.env.ADMIN_NOTIFICATION_EMAIL || 'admin@ujjayini-pooja.sosapient.in';
 

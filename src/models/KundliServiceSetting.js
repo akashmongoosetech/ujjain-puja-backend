@@ -12,8 +12,8 @@ export const DEFAULT_KUNDLI_SETTINGS = {
   ctaText: 'Create Your Kundli',
   expectedDeliveryMessage:
     'Our team reviews each Kundli request individually and will share the expected delivery timeline after confirming your birth details.',
-  supportPhone: '+91 98260 00000',
-  supportEmail: 'support@ujjayini-pooja.sosapient.in',
+  supportPhone: '+91-9685533878',
+  supportEmail: 'admin@sosapient.in',
   serviceDescription:
     'Personalized Vedic Janam Kundli prepared from your birth date, exact birth time, and birthplace, including Lagna, Rashi, Nakshatra, and planetary placement details.',
 };

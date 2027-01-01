@@ -4,8 +4,9 @@ import crypto from 'crypto';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { env } from '../config/env.js';
-import { badRequest, serviceUnavailable } from '../utils/ApiError.js';
+import { badRequest, notFound, serviceUnavailable } from '../utils/ApiError.js';
 import { nextSequence } from '../models/Counter.js';
+import { Donation } from '../models/Donation.js';
 
 // This package is ESM ("type": "module"), so a bare `require` is undefined.
 // Load the CJS pdfkit build through createRequire instead of failing silently.
@@ -69,6 +70,24 @@ export function isReceiptServiceAvailable() {
 
 export function generateReceiptAccessToken() {
   return crypto.randomBytes(32).toString('hex');
+}
+
+// Receipt token expiry: 90 days (HIGH-002)
+export const RECEIPT_TOKEN_EXPIRY_DAYS = 90;
+
+export function getReceiptTokenExpiryDate() {
+  const date = new Date();
+  date.setDate(date.getDate() + RECEIPT_TOKEN_EXPIRY_DAYS);
+  return date;
+}
+
+export function isReceiptTokenExpired(tokenIssuedAt) {
+  if (!tokenIssuedAt) return true;
+  const issued = new Date(tokenIssuedAt);
+  const now = new Date();
+  const expiry = new Date(issued);
+  expiry.setDate(expiry.getDate() + RECEIPT_TOKEN_EXPIRY_DAYS);
+  return now > expiry;
 }
 
 export function hashReceiptToken(token) {

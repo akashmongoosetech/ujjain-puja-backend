@@ -3,10 +3,16 @@ import { ChatSession } from '../../models/ChatSession.js';
 import { ChatMessage } from '../../models/ChatMessage.js';
 import { ChatbotSettings } from '../../models/ChatbotSettings.js';
 import { Setting } from '../../models/Setting.js';
+import { User } from '../../models/User.js';
 import { env } from '../../config/env.js';
 import { forbidden, notFound, serviceUnavailable } from '../../utils/ApiError.js';
 import { generateGroundedResponse, getActiveAiInfo, streamGroundedResponse } from '../ai/aiProvider.js';
-import { buildUserPromptWithHistory, retrieveRagContext } from '../rag/ragService.js';
+import { buildUserPromptWithHistory, retrieveRagContext, buildGroundedSystemInstruction } from '../rag/ragService.js';
+import { AUTHENTICATED_USER_TOOLS, executeAuthenticatedUserTool, buildAuthenticatedUserSystemInstruction } from './authenticatedUserTools.js';
+import { ADMIN_TOOLS, executeAdminTool, buildAdminSystemInstruction } from './adminTools.js';
+import { getContextForRag, updateSessionLanguageHint, formatHistoryForPrompt, getLanguageHint } from './conversationMemory.js';
+import { classifyIntent, generateIntentResponse, detectLanguage, INTENT_TYPES } from './intentClassifier.js';
+import { chatLogger } from './chatLogger.js';
 
 function hashSessionToken(rawToken) {
   return crypto.createHash('sha256').update(String(rawToken || '')).digest('hex');
@@ -108,13 +114,7 @@ export async function prepareChatTurn({ session, userMessage }) {
   }
 
   const aiInfo = getActiveAiInfo();
-  const maxHistory = Math.min(Math.max(2, chatbotSettings.maxHistoryMessages || env.ragMaxHistoryMessages), 20);
-
-  const recentDocs = await ChatMessage.find({ sessionId: session.sessionId })
-    .sort({ createdAt: -1 })
-    .limit(maxHistory)
-    .lean();
-  const recentHistory = recentDocs.reverse();
+  const maxHistoryMessages = Math.min(Math.max(2, chatbotSettings.maxHistoryMessages || env.ragMaxHistoryMessages), 20);
 
   // Save user message immediately
   const userMsgDoc = await ChatMessage.create({
@@ -137,30 +137,152 @@ export async function prepareChatTurn({ session, userMessage }) {
     throw err;
   }
 
+  // Get optimized conversation history with token budgeting
+  const { recentHistory, historyTokens, wasSummarized, summary, messageCount } = await getContextForRag(
+    session.sessionId,
+    userMessage,
+    {
+      maxHistoryMessages,
+      maxHistoryTokens: 3000,
+    }
+  );
+
+  // Update language hint based on recent messages
+  const languageHint = await getLanguageHint(session.sessionId);
+  if (languageHint !== 'auto' && session.languageHint !== languageHint) {
+    await updateSessionLanguageHint(session.sessionId, languageHint);
+  }
+
+  // CLASSIFY INTENT BEFORE RAG RETRIEVAL
+  // This prevents greetings, farewells, thanks from triggering fallback contact form
+  const intentResult = classifyIntent(userMessage, recentHistory);
+
+  // Update session language hint from current message if needed
+  const detectedLanguage = detectLanguage(userMessage);
+  if (detectedLanguage !== 'auto' && session.languageHint !== detectedLanguage) {
+    await updateSessionLanguageHint(session.sessionId, detectedLanguage);
+  }
+
+  // For non-RAG intents, generate natural response directly
+  if (!intentResult.shouldUseRag) {
+    const intentResponse = generateIntentResponse(intentResult.intent, detectedLanguage);
+
+    // Create a minimal RAG result for non-RAG intents
+    const rag = {
+      shouldFallback: false,
+      confidence: intentResult.confidence,
+      searchEngine: 'intent_classifier',
+      sources: [],
+      contextText: '',
+      systemInstruction: buildGroundedSystemInstruction({
+        assistantName: chatbotSettings?.assistantName || 'Poojan Assistant',
+        fallbackMessage: chatbotSettings?.fallbackMessage || "I'm sorry, I couldn't find the exact information you're looking for.",
+        allowGeneralKnowledge: Boolean(chatbotSettings?.allowGeneralKnowledge),
+      }),
+      intentResponse,
+      intent: intentResult.intent,
+      requiresHumanSupport: intentResult.requiresHumanSupport,
+      showContactForm: intentResult.showContactForm,
+    };
+
+    // Check if user is admin (need to fetch user to get role)
+    let isAdmin = false;
+    let authUser = null;
+    if (session.ownerUserId) {
+      authUser = await User.findById(session.ownerUserId).select('role').lean();
+      isAdmin = authUser?.role === 'ADMIN';
+    }
+
+    const isAuthenticated = Boolean(session.ownerUserId);
+    const authInstruction = buildAuthenticatedUserSystemInstruction(isAuthenticated);
+    const adminInstruction = buildAdminSystemInstruction(isAdmin);
+    const fullSystemInstruction = rag.systemInstruction + authInstruction + adminInstruction;
+
+    // Add conversation summary if available
+    let finalSystemInstruction = fullSystemInstruction;
+    if (wasSummarized && summary) {
+      finalSystemInstruction += `\n\n<conversation_summary>${summary}</conversation_summary>`;
+    }
+
+    return {
+      chatbotSettings,
+      aiInfo,
+      userMsgDoc,
+      recentHistory,
+      rag: { ...rag, systemInstruction: finalSystemInstruction, intentResponse },
+      fallbackContact,
+      isAuthenticated,
+      isAdmin,
+      authUser,
+      conversationMeta: {
+        historyTokens,
+        wasSummarized,
+        messageCount,
+        languageHint: detectedLanguage,
+      },
+    };
+  }
+
+  // For RAG intents, proceed with normal RAG retrieval
   const rag = await retrieveRagContext({
     userQuery: userMessage,
     recentHistory,
     chatbotSettings,
   });
 
+  // Check if user is admin (need to fetch user to get role)
+  let isAdmin = false;
+  let authUser = null;
+  if (session.ownerUserId) {
+    authUser = await User.findById(session.ownerUserId).select('role').lean();
+    isAdmin = authUser?.role === 'ADMIN';
+  }
+
+  // Build system instruction with authenticated user and admin capabilities
+  const isAuthenticated = Boolean(session.ownerUserId);
+  const baseInstruction = rag.systemInstruction;
+  const authInstruction = buildAuthenticatedUserSystemInstruction(isAuthenticated);
+  const adminInstruction = buildAdminSystemInstruction(isAdmin);
+  let fullSystemInstruction = baseInstruction + authInstruction + adminInstruction;
+
+  // Add conversation summary if available
+  if (wasSummarized && summary) {
+    fullSystemInstruction += `\n\n<conversation_summary>${summary}</conversation_summary>`;
+  }
+
   return {
     chatbotSettings,
     aiInfo,
     userMsgDoc,
     recentHistory,
-    rag,
+    rag: { ...rag, systemInstruction: fullSystemInstruction },
     fallbackContact,
+    isAuthenticated,
+    isAdmin,
+    authUser,
+    conversationMeta: {
+      historyTokens,
+      wasSummarized,
+      messageCount,
+      languageHint: detectedLanguage,
+    },
   };
 }
 
 export async function executeNonStreamingChat({ session, userMessage }) {
-  const { aiInfo, recentHistory, rag, fallbackContact, userMsgDoc } = await prepareChatTurn({
+  const startTime = Date.now();
+  const { aiInfo, recentHistory, rag, fallbackContact, userMsgDoc, isAuthenticated, isAdmin, authUser, conversationMeta } = await prepareChatTurn({
     session,
     userMessage,
   });
 
   let assistantText = '';
-  if (rag.shouldFallback) {
+  let functionCalls = [];
+
+  // Handle intent-based responses (greetings, farewells, thanks, general conversation)
+  if (rag.intentResponse) {
+    assistantText = rag.intentResponse;
+  } else if (rag.shouldFallback) {
     assistantText = fallbackContact.fallbackMessage;
   } else {
     const input = buildUserPromptWithHistory({
@@ -171,8 +293,52 @@ export async function executeNonStreamingChat({ session, userMessage }) {
     const generated = await generateGroundedResponse({
       systemInstruction: rag.systemInstruction,
       input,
+      isAuthenticated,
+      isAdmin,
     });
-    assistantText = generated.text || fallbackContact.fallbackMessage;
+
+    // Handle function calls if present (both user and admin tools)
+    if (generated.functionCalls && generated.functionCalls.length > 0) {
+      functionCalls = generated.functionCalls;
+
+      // Execute function calls
+      const functionResults = [];
+      for (const call of functionCalls) {
+        const callStart = Date.now();
+        try {
+          // Try admin tools first if user is admin, otherwise user tools
+          let result;
+          if (isAdmin) {
+            result = await executeAdminTool(call.name, call.args, session, authUser);
+          } else {
+            result = await executeAuthenticatedUserTool(call.name, call.args, session);
+          }
+          functionResults.push({ name: call.name, result });
+          chatLogger.logFunctionCall(session.sessionId, call.name, call.args, true, Date.now() - callStart);
+        } catch (err) {
+          chatLogger.logFunctionCall(session.sessionId, call.name, call.args, false, Date.now() - callStart, err);
+          functionResults.push({ name: call.name, result: { success: false, error: err.message } });
+        }
+      }
+
+      // Make a follow-up call with function results
+      const functionResultsText = functionResults.map((fr) =>
+        `Function ${fr.name} returned: ${JSON.stringify(fr.result)}`
+      ).join('\n');
+
+      const followUpInput = `${input}\n\nFunction results:\n${functionResultsText}\n\nPlease provide a complete response to the user incorporating these results.`;
+
+      const followUp = await generateGroundedResponse({
+        systemInstruction: rag.systemInstruction,
+        input: followUpInput,
+        isAuthenticated: false, // Don't allow recursive function calls
+        isAdmin: false,
+      });
+
+      assistantText = followUp.text || fallbackContact.fallbackMessage;
+    } else {
+      assistantText = generated.text || fallbackContact.fallbackMessage;
+    }
   }
 
   const assistantMsgDoc = await ChatMessage.create({
@@ -185,6 +351,9 @@ export async function executeNonStreamingChat({ session, userMessage }) {
     searchEngine: rag.searchEngine,
     provider: aiInfo.provider,
     model: aiInfo.chatModel,
+    intent: rag.intent,
+    requiresHumanSupport: rag.requiresHumanSupport,
+    showContactForm: rag.showContactForm,
   });
 
   session.lastActivityAt = new Date();
@@ -192,15 +361,32 @@ export async function executeNonStreamingChat({ session, userMessage }) {
   if (rag.sources[0]?.slug) session.lastTopicSlug = rag.sources[0].slug;
   await session.save();
 
+  const totalLatency = Date.now() - startTime;
+  chatLogger.logChatEvent('response_generated', session.sessionId, {
+    userMessage: userMessage.slice(0, 200),
+    responseLength: assistantText.length,
+    confidence: rag.confidence,
+    isFallback: rag.shouldFallback,
+    searchEngine: rag.searchEngine,
+    provider: aiInfo.provider,
+    model: aiInfo.chatModel,
+    functionCallsCount: functionCalls.length,
+    totalLatencyMs: totalLatency,
+    historyTokens: conversationMeta?.historyTokens,
+    wasSummarized: conversationMeta?.wasSummarized,
+    intent: rag.intent,
+  });
+
   return {
     userMessage: userMsgDoc.toJSON(),
     assistantMessage: assistantMsgDoc.toJSON(),
-    fallbackContact: rag.shouldFallback ? fallbackContact : null,
+    fallbackContact: rag.shouldFallback ? fallbackContact : (rag.showContactForm ? fallbackContact : null),
   };
 }
 
 export async function* executeStreamingChat({ session, userMessage, signal }) {
-  const { aiInfo, recentHistory, rag, fallbackContact, userMsgDoc } = await prepareChatTurn({
+  const startTime = Date.now();
+  const { aiInfo, recentHistory, rag, fallbackContact, userMsgDoc, isAuthenticated, isAdmin, authUser, conversationMeta } = await prepareChatTurn({
     session,
     userMessage,
   });
@@ -215,12 +401,22 @@ export async function* executeStreamingChat({ session, userMessage, signal }) {
       searchEngine: rag.searchEngine,
       provider: aiInfo.provider,
       model: aiInfo.chatModel,
-      fallbackContact: rag.shouldFallback ? fallbackContact : null,
+      fallbackContact: rag.shouldFallback ? fallbackContact : (rag.showContactForm ? fallbackContact : null),
+      intent: rag.intent,
+      requiresHumanSupport: rag.requiresHumanSupport,
+      showContactForm: rag.showContactForm,
     },
   };
 
   let fullText = '';
-  if (rag.shouldFallback) {
+  let functionCalls = [];
+  let pendingFunctionCalls = [];
+
+  // Handle intent-based responses (greetings, farewells, thanks, general conversation)
+  if (rag.intentResponse) {
+    fullText = rag.intentResponse;
+    yield { event: 'token', data: { text: fullText } };
+  } else if (rag.shouldFallback) {
     fullText = fallbackContact.fallbackMessage;
     yield { event: 'token', data: { text: fullText } };
   } else {
@@ -229,16 +425,104 @@ export async function* executeStreamingChat({ session, userMessage, signal }) {
       recentHistory,
       contextText: rag.contextText,
     });
+
     for await (const chunk of streamGroundedResponse({
       systemInstruction: rag.systemInstruction,
       input,
+      isAuthenticated,
+      isAdmin,
       signal,
     })) {
       if (signal?.aborted) break;
-      fullText += chunk;
-      yield { event: 'token', data: { text: chunk } };
+
+      // Handle different chunk types from the new streaming API
+      if (chunk.type === 'text') {
+        fullText += chunk.text;
+        yield { event: 'token', data: { text: chunk.text } };
+      } else if (chunk.type === 'function_calls' || chunk.type === 'function_call_delta') {
+        // Collect function calls
+        const calls = chunk.functionCalls || (chunk.toolCall ? [chunk.toolCall] : []);
+        for (const call of calls) {
+          if (call.name && (call.args || call.arguments)) {
+            pendingFunctionCalls.push({
+              name: call.name,
+              args: call.args || JSON.parse(call.arguments || '{}'),
+              id: call.id,
+            });
+          }
+        }
+      } else if (chunk.type === 'done_with_function_calls') {
+        // Function calls complete, execute them
+        functionCalls = [...functionCalls, ...pendingFunctionCalls];
+        pendingFunctionCalls = [];
+
+        // Execute function calls and get results
+        for (const call of functionCalls) {
+          const callStart = Date.now();
+          try {
+            // Try admin tools first if user is admin, otherwise user tools
+            let result;
+            if (isAdmin) {
+              result = await executeAdminTool(call.name, call.args, session, authUser);
+            } else {
+              result = await executeAuthenticatedUserTool(call.name, call.args, session);
+            }
+            chatLogger.logFunctionCall(session.sessionId, call.name, call.args, true, Date.now() - callStart);
+            // Yield function result for the model to use
+            yield {
+              event: 'function_result',
+              data: {
+                name: call.name,
+                result,
+                callId: call.id,
+              },
+            };
+          } catch (err) {
+            chatLogger.logFunctionCall(session.sessionId, call.name, call.args, false, Date.now() - callStart, err);
+            yield {
+              event: 'function_result',
+              data: {
+                name: call.name,
+                result: { success: false, error: err.message },
+                callId: call.id,
+              },
+            };
+          }
+        }
+
+        // Make a second call to get the final response with function results
+        if (functionCalls.length > 0) {
+          const functionResultsText = functionCalls.map((call) => {
+            // We need to include the results in a follow-up
+            return `Function ${call.name} returned: ${JSON.stringify(call.args)}`;
+          }).join('\n');
+
+          // Stream the final response incorporating function results
+          const followUpInput = `${input}\n\nFunction results:\n${functionResultsText}\n\nPlease provide a complete response to the user incorporating these results.`;
+
+          for await (const followUpChunk of streamGroundedResponse({
+            systemInstruction: rag.systemInstruction,
+            input: followUpInput,
+            isAuthenticated: false, // Don't allow recursive function calls
+            isAdmin: false,
+            signal,
+          })) {
+            if (signal?.aborted) break;
+            if (followUpChunk.type === 'text') {
+              fullText += followUpChunk.text;
+              yield { event: 'token', data: { text: followUpChunk.text } };
+            }
+          }
+        }
+      } else if (typeof chunk === 'string') {
+        // Backward compatibility
+        fullText += chunk;
+        yield { event: 'token', data: { text: chunk } };
+      }
     }
-    if (!fullText.trim()) {
+
+    // Handle legacy non-structured streaming (fallback)
+    if (!fullText.trim() && functionCalls.length === 0) {
       fullText = fallbackContact.fallbackMessage;
       yield { event: 'token', data: { text: fullText } };
     }
@@ -254,6 +538,9 @@ export async function* executeStreamingChat({ session, userMessage, signal }) {
     searchEngine: rag.searchEngine,
     provider: aiInfo.provider,
     model: aiInfo.chatModel,
+    intent: rag.intent,
+    requiresHumanSupport: rag.requiresHumanSupport,
+    showContactForm: rag.showContactForm,
   });
 
   session.lastActivityAt = new Date();
@@ -261,12 +548,28 @@ export async function* executeStreamingChat({ session, userMessage, signal }) {
   if (rag.sources[0]?.slug) session.lastTopicSlug = rag.sources[0].slug;
   await session.save();
 
+  const totalLatency = Date.now() - startTime;
+  chatLogger.logChatEvent('response_generated', session.sessionId, {
+    userMessage: userMessage.slice(0, 200),
+    responseLength: fullText.length,
+    confidence: rag.confidence,
+    isFallback: rag.shouldFallback,
+    searchEngine: rag.searchEngine,
+    provider: aiInfo.provider,
+    model: aiInfo.chatModel,
+    functionCallsCount: functionCalls.length,
+    totalLatencyMs: totalLatency,
+    historyTokens: conversationMeta?.historyTokens,
+    wasSummarized: conversationMeta?.wasSummarized,
+    intent: rag.intent,
+  });
+
   yield {
     event: 'done',
     data: {
       assistantMessage: assistantMsgDoc.toJSON(),
       isFallback: rag.shouldFallback,
-      fallbackContact: rag.shouldFallback ? fallbackContact : null,
+      fallbackContact: rag.shouldFallback ? fallbackContact : (rag.showContactForm ? fallbackContact : null),
     },
   };
 }

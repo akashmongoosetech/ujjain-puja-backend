@@ -15,6 +15,13 @@ import {
   formatSettingKnowledge,
 } from './knowledgeFormatter.js';
 
+// Socket.IO instance for real-time knowledge sync notifications
+let knowledgeSyncIo = null;
+
+export function setKnowledgeSyncSocketIO(socketIOInstance) {
+  knowledgeSyncIo = socketIOInstance;
+}
+
 const syncQueue = [];
 let queueRunning = false;
 
@@ -204,6 +211,9 @@ export async function runIncrementalFullSync({ forceReindex = false } = {}) {
     { upsert: true }
   );
 
+  // Emit progress: starting
+  emitKnowledgeSyncProgress({ stage: 'starting', message: 'Initializing knowledge sync...' });
+
   const summary = {
     indexed: 0,
     unchanged: 0,
@@ -232,6 +242,13 @@ export async function runIncrementalFullSync({ forceReindex = false } = {}) {
       ),
     ].filter(Boolean);
 
+    // Emit progress: collected documents
+    emitKnowledgeSyncProgress({
+      stage: 'collecting',
+      message: `Collected ${docs.length} documents for sync`,
+      totalDocuments: docs.length,
+    });
+
     const activeKeys = new Set(docs.map((d) => `${d.sourceType}::${d.sourceId}`));
     const { embeddingModel } = getActiveAiInfo();
     const existingRows = await ChatKnowledge.find({}).select('sourceType sourceId contentHash embeddingModel syncStatus');
@@ -245,6 +262,13 @@ export async function runIncrementalFullSync({ forceReindex = false } = {}) {
       const del = await ChatKnowledge.deleteMany({ _id: { $in: orphanIds } });
       summary.removed = del.deletedCount || 0;
     }
+
+    // Emit progress: cleaning orphans
+    emitKnowledgeSyncProgress({
+      stage: 'cleaning',
+      message: `Removed ${summary.removed} orphaned documents`,
+      removed: summary.removed,
+    });
 
     // 2. Partition docs needing embeddings vs unchanged
     const toEmbed = [];
@@ -269,6 +293,14 @@ export async function runIncrementalFullSync({ forceReindex = false } = {}) {
         toEmbed.push({ doc, contentHash });
       }
     }
+
+    // Emit progress: embedding
+    emitKnowledgeSyncProgress({
+      stage: 'embedding',
+      message: `Embedding ${toEmbed.length} new/changed documents`,
+      toEmbed: toEmbed.length,
+      unchanged: summary.unchanged,
+    });
 
     // 3. Batch embed new/changed documents
     if (toEmbed.length > 0) {
@@ -353,6 +385,18 @@ export async function runIncrementalFullSync({ forceReindex = false } = {}) {
       { upsert: true }
     );
 
+    // Emit progress: complete
+    emitKnowledgeSyncProgress({
+      stage: 'complete',
+      message: 'Knowledge sync completed',
+      status,
+      summary,
+      durationMs,
+    });
+
+    // Emit final sync update to refresh admin dashboards
+    await emitKnowledgeSyncUpdate({ status, summary, summaryText });
+
     return { status, summary, summaryText, durationMs };
   } catch (err) {
     await ChatbotSettings.findOneAndUpdate(
@@ -366,6 +410,14 @@ export async function runIncrementalFullSync({ forceReindex = false } = {}) {
       },
       { upsert: true }
     );
+
+    // Emit error progress
+    emitKnowledgeSyncProgress({
+      stage: 'error',
+      message: `Sync failed: ${err.message}`,
+      error: err.message,
+    });
+
     throw err;
   }
 }
@@ -408,4 +460,44 @@ export async function getKnowledgeStatus() {
       lastSyncSummary: '',
     },
   };
+}
+
+/**
+ * Emit real-time knowledge sync update to connected admin clients
+ * Called after sync operations complete to refresh admin dashboards
+ */
+export async function emitKnowledgeSyncUpdate(update = {}) {
+  if (!knowledgeSyncIo) return;
+
+  try {
+    const status = await getKnowledgeStatus();
+    const payload = {
+      type: 'knowledge:sync_update',
+      timestamp: new Date().toISOString(),
+      status,
+      ...update,
+    };
+
+    // Emit to all admin rooms
+    knowledgeSyncIo.to('role:ADMIN').emit('knowledge:sync_update', payload);
+  } catch (err) {
+    console.error('[RAG-SYNC] Failed to emit knowledge sync update:', err.message);
+  }
+}
+
+/**
+ * Emit knowledge sync progress event during long-running sync operations
+ */
+export function emitKnowledgeSyncProgress(progress) {
+  if (!knowledgeSyncIo) return;
+
+  try {
+    knowledgeSyncIo.to('role:ADMIN').emit('knowledge:sync_progress', {
+      type: 'knowledge:sync_progress',
+      timestamp: new Date().toISOString(),
+      ...progress,
+    });
+  } catch (err) {
+    console.error('[RAG-SYNC] Failed to emit knowledge sync progress:', err.message);
+  }
 }

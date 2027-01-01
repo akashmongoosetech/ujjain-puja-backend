@@ -14,6 +14,7 @@ import {
   verifySessionOwnership,
 } from '../services/chatbot/chatService.js';
 import { getKnowledgeStatus, runIncrementalFullSync } from '../services/rag/knowledgeSyncService.js';
+import { getChatbotHealth as getHealth, getChatbotReadiness as getReadiness, getChatbotLiveness as getLiveness } from '../services/chatbot/healthService.js';
 
 function getSessionTokenFromRequest(req) {
   return (
@@ -194,4 +195,31 @@ export const triggerKnowledgeSync = asyncHandler(async (req, res) => {
 export const getKnowledgeSyncStatus = asyncHandler(async (_req, res) => {
   const status = await getKnowledgeStatus();
   res.json({ success: true, data: status });
+});
+
+export const getChatbotHealth = asyncHandler(async (_req, res) => {
+  const health = await getHealth();
+  const statusCode = health.status === 'healthy' ? 200 : health.status === 'degraded' ? 200 : 503;
+  res.status(statusCode).json({
+    success: health.status !== 'unhealthy',
+    data: health,
+  });
+});
+
+export const getChatbotReadiness = asyncHandler(async (_req, res) => {
+  const readiness = await getReadiness();
+  const statusCode = readiness.ready ? 200 : 503;
+  res.status(statusCode).json({
+    success: readiness.ready,
+    data: readiness,
+  });
+});
+
+export const getChatbotLiveness = asyncHandler(async (_req, res) => {
+  const liveness = await getLiveness();
+  const statusCode = liveness.alive ? 200 : 503;
+  res.status(statusCode).json({
+    success: liveness.alive,
+    data: liveness,
+  });
 });

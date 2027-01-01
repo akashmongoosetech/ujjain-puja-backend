@@ -9,6 +9,9 @@ import {
   streamChatMessage,
   submitCustomerQuery,
   triggerKnowledgeSync,
+  getChatbotHealth,
+  getChatbotReadiness,
+  getChatbotLiveness,
 } from '../controllers/chatController.js';
 import { authenticate, authorize, optionalAuthenticate } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validate.js';
@@ -49,5 +52,10 @@ router.post('/submit-query', querySubmitLimiter, optionalAuthenticate, submitQue
 // Admin-only knowledge base synchronization & status (System B)
 router.post('/knowledge/sync', authenticate, authorize('ADMIN'), triggerKnowledgeSync);
 router.get('/knowledge/status', authenticate, authorize('ADMIN'), getKnowledgeSyncStatus);
+
+// Health & monitoring endpoints
+router.get('/health', getChatbotHealth);
+router.get('/health/ready', getChatbotReadiness);
+router.get('/health/live', getChatbotLiveness);
 
 export default router;
