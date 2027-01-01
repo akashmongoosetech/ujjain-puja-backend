@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { EmailLog } from '../models/EmailLog.js';
+import { BUSINESS } from '../config/business.js';
 
 function isBrevoConfigured() {
   return Boolean(env.brevoApiKey && env.emailFrom);
@@ -258,9 +259,13 @@ export async function sendBookingConfirmationEmail({ to, booking }) {
 }
 
 function wrapEmailLayout(title, contentHtml) {
-  const siteName = env.emailFromName || 'Ujjayini Puja';
-  const siteUrl = env.siteUrl || '';
-  const supportEmail = env.emailReplyTo || env.emailFrom || 'support@ujjayini-pooja.sosapient.in';
+  const siteName = BUSINESS.brandName;
+  const siteUrl = BUSINESS.seo.url;
+  const supportEmail = BUSINESS.email.primary;
+  const supportPhone = BUSINESS.phone.display;
+  const supportPhoneHref = BUSINESS.phone.href;
+  const whatsappHref = BUSINESS.whatsapp.href;
+  const address = BUSINESS.address.full;
   const year = new Date().getFullYear();
   return `
 <!DOCTYPE html>
@@ -291,11 +296,16 @@ function wrapEmailLayout(title, contentHtml) {
           <!-- Footer -->
           <tr>
             <td style="background:#FAF6F3; padding:24px 28px; text-align:center; border-top:1px solid #E8DCCC;">
-              <p style="margin:0 0 12px; font-size:12px; color:#665045;">© ${year} ${escapeHtml(siteName)}. All rights reserved.</p>
-              <p style="margin:0; font-size:12px; color:#665045;">
-                <a href="${escapeHtml(siteUrl)}" style="color:#E87516; text-decoration:none;">Visit Website</a> ·
-                <a href="mailto:${escapeHtml(supportEmail)}" style="color:#E87516; text-decoration:none;">Contact Support</a>
+              <p style="margin:0 0 8px; font-size:12px; color:#665045;">© ${year} ${escapeHtml(siteName)}. All rights reserved.</p>
+              <p style="margin:0 0 4px; font-size:12px; color:#665045;">
+                <a href="${escapeHtml(siteUrl)}" style="color:#E87516; text-decoration:none;">Visit Website</a>
               </p>
+              <p style="margin:0 0 4px; font-size:12px; color:#665045;">
+                <a href="${escapeHtml(supportPhoneHref)}" style="color:#E87516; text-decoration:none;">${escapeHtml(supportPhone)}</a> ·
+                <a href="${escapeHtml(whatsappHref)}" target="_blank" style="color:#E87516; text-decoration:none;">WhatsApp</a> ·
+                <a href="mailto:${escapeHtml(supportEmail)}" style="color:#E87516; text-decoration:none;">${escapeHtml(supportEmail)}</a>
+              </p>
+              <p style="margin:0 0 4px; font-size:11px; color:#99806D;">${escapeHtml(address)}</p>
               <p style="margin:12px 0 0; font-size:11px; color:#99806D;">This email was sent to you regarding your activity on ${escapeHtml(siteName)}. If you did not initiate this, please contact support.</p>
             </td>
           </tr>
@@ -353,7 +363,7 @@ export async function sendKundliConfirmationEmail({ to, request, supportPhone, s
        </ul>
        <p style="font-size:13px; color:#665045;">
          You can track progress anytime from your Devotee Dashboard under <strong>My Kundli Requests</strong>.
-         For help, contact ${escapeHtml(supportEmail || 'support@ujjayini-pooja.sosapient.in')}${supportPhone ? ` or ${escapeHtml(supportPhone)}` : ''}.
+         For help, contact ${escapeHtml(supportEmail || BUSINESS.email.primary)}${supportPhone ? ` or ${escapeHtml(supportPhone)}` : ''}.
        </p>`
     ),
   });
@@ -374,7 +384,7 @@ export async function sendKundliStatusUpdateEmail({ to, request, note, supportEm
         <p>Your Janam Kundli request <strong>${escapeHtml(request.requestId)}</strong> has moved to status <strong>${escapeHtml(request.requestStatus)}</strong>.</p>
         ${note ? `<p style="font-size:13px; color:#35251D;"><strong>Update:</strong> ${escapeHtml(note)}</p>` : ''}
         ${deliveredNote}
-        <p style="font-size:13px; color:#665045;">Sign in to your dashboard under <strong>My Kundli Requests</strong> to view full details${request.requestStatus === 'DELIVERED' ? ' and access your completed Kundli link' : ''}. Need help? Email ${escapeHtml(supportEmail || 'support@ujjayini-pooja.sosapient.in')}.</p>`
+        <p style="font-size:13px; color:#665045;">Sign in to your dashboard under <strong>My Kundli Requests</strong> to view full details${request.requestStatus === 'DELIVERED' ? ' and access your completed Kundli link' : ''}. Need help? Email ${escapeHtml(supportEmail || BUSINESS.email.primary)}.</p>`
     ),
   });
 }

@@ -79,7 +79,7 @@ export const BUSINESS = {
 /**
  * Build WhatsApp URL with pre-filled message
  */
-export function buildWhatsAppUrl(message: string, phoneNumber?: string): string {
+export function buildWhatsAppUrl(message, phoneNumber) {
   const number = phoneNumber || BUSINESS.whatsapp.number;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
@@ -87,7 +87,7 @@ export function buildWhatsAppUrl(message: string, phoneNumber?: string): string 
 /**
  * Get Google Maps directions URL
  */
-export function getGoogleMapsDirectionsUrl(destination?: string): string {
+export function getGoogleMapsDirectionsUrl(destination) {
   const query = destination || BUSINESS.address.googleMapsQuery;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
 }
@@ -95,14 +95,14 @@ export function getGoogleMapsDirectionsUrl(destination?: string): string {
 /**
  * Get formatted address for display
  */
-export function getFormattedAddress(): string {
+export function getFormattedAddress() {
   return BUSINESS.address.full;
 }
 
 /**
  * Get structured data (JSON-LD) for LocalBusiness schema
  */
-export function getLocalBusinessSchema(): object {
+export function getLocalBusinessSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
@@ -160,7 +160,7 @@ export function getLocalBusinessSchema(): object {
 /**
  * Get Organization schema for JSON-LD
  */
-export function getOrganizationSchema(): object {
+export function getOrganizationSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
