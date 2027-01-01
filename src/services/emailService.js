@@ -1,6 +1,25 @@
 import { env } from '../config/env.js';
 import { EmailLog } from '../models/EmailLog.js';
 
+function wrapEmailLayout(title, bodyHtml) {
+  return `
+    <div style="font-family: Arial, sans-serif; background:#FFF9F0; padding:24px; color:#35251D;">
+      <div style="max-width:560px; margin:0 auto; background:#FFFFFF; border:1px solid #E5DDD0; border-radius:12px; overflow:hidden;">
+        <div style="background:#701F27; color:#FFFFFF; padding:18px 24px;">
+          <h1 style="margin:0; font-size:20px;">Ujjain Puja</h1>
+        </div>
+        <div style="padding:24px;">
+          <h2 style="margin:0 0 12px; color:#701F27; font-size:18px;">${title}</h2>
+          ${bodyHtml}
+        </div>
+        <div style="padding:14px 24px; background:#FAF7F2; border-top:1px solid #E5DDD0; font-size:12px; color:#665045;">
+          Jai Shri Mahakal · Automated notification from Ujjain Puja
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function isBrevoConfigured() {
   return Boolean(env.brevoApiKey && env.emailFrom);
 }
