@@ -12,9 +12,33 @@ export const getPlatformSettings = asyncHandler(async (_req, res) => {
 
 export const updatePlatformSettings = asyncHandler(async (req, res) => {
   const allowed = [
+    // Business Identity
     'platformName',
+    'sanskritTag',
+    // Contact Details
     'supportPhone',
+    'supportPhoneRaw',
+    'supportPhoneInternational',
     'supportEmail',
+    'supportEmailReplyTo',
+    // WhatsApp
+    'whatsappNumber',
+    'whatsappNumberDisplay',
+    'whatsappNumberRaw',
+    // Address
+    'addressLine1',
+    'addressLine2',
+    'addressCountry',
+    'addressFull',
+    'addressGoogleMapsQuery',
+    'addressGoogleMapsUrl',
+    'addressCoordinates',
+    // Business Hours
+    'hoursWeekdays',
+    'hoursSaturday',
+    'hoursSunday',
+    'hoursTimezone',
+    // Existing settings
     'taxRatePercent',
     'arrangementFeeInr',
     'maintenanceMode',

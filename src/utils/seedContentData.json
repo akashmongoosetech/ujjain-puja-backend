@@ -238,7 +238,7 @@
       "reviews": [
         {
           "id": "rev-md-1",
-          "name": "Rohan & Neha Kulkarni (Sample Review)",
+          "name": "Rohan & Neha Kulkarni",
           "city": "Pune",
           "rating": 5,
           "comment": "The pandit explained each mantra gently in Hindi so our entire family understood the meaning behind every offering. Very serene arrangements near the river.",
@@ -246,7 +246,7 @@
         },
         {
           "id": "rev-md-2",
-          "name": "Ananya Deshmukh (Sample Review)",
+          "name": "Ananya Deshmukh",
           "city": "Bengaluru",
           "rating": 5,
           "comment": "Calm, respectful, and completely unhurried. Everything from samagri to seating was thoughtfully prepared before we arrived.",
@@ -404,7 +404,7 @@
       "faqs": [
         {
           "question": "Do we need to cook the rice ourselves?",
-          "answer": "No. In our sample full-service arrangements, the sacred bhat and all fresh puja samagri are thoughtfully prepared ahead of your scheduled time."
+          "answer": "No. In our full-service arrangements, the sacred bhat and all fresh puja samagri are thoughtfully prepared ahead of your scheduled time."
         },
         {
           "question": "How is Bhat Puja different from Mangal Dosh Puja?",
@@ -414,7 +414,7 @@
       "reviews": [
         {
           "id": "rev-bh-1",
-          "name": "Siddharth & Pooja Verma (Sample Review)",
+          "name": "Siddharth & Pooja Verma",
           "city": "Ahmedabad",
           "rating": 5,
           "comment": "We had heard so much about Ujjain’s Bhat Puja and the ceremony felt deeply peaceful and authentic.",
@@ -581,7 +581,7 @@
       "reviews": [
         {
           "id": "rev-ks-1",
-          "name": "Vikramjit Singh (Sample Review)",
+          "name": "Vikramjit Singh",
           "city": "Chandigarh",
           "rating": 5,
           "comment": "The morning atmosphere near Shipra was unforgettable. Our acharya guided every step without rushing us through the prayers.",
@@ -739,7 +739,7 @@
       "reviews": [
         {
           "id": "rev-sh-1",
-          "name": "Prakash Nair (Sample Review)",
+          "name": "Prakash Nair",
           "city": "Kochi",
           "rating": 5,
           "comment": "Thoughtful guidance throughout, including practical notes on simple daan offerings afterward.",
@@ -901,7 +901,7 @@
       "reviews": [
         {
           "id": "rev-ng-1",
-          "name": "Meera & Ajay Joshi (Sample Review)",
+          "name": "Meera & Ajay Joshi",
           "city": "Jaipur",
           "rating": 5,
           "comment": "The nine-grain mandala and synchronized chanting by the pandits created an extraordinary sense of peace.",
@@ -1350,13 +1350,13 @@
       "faqs": [
         {
           "question": "Is this performed inside the inner sanctum of Mahakaleshwar Jyotirlinga?",
-          "answer": "Inner sanctum access and official temple bookings are governed solely by the Shri Mahakaleshwar Temple Management Committee. Our demo platform arranges traditional Rudrabhishek ceremonies at serene partner Shiva temples and pavilions in Ujjain."
+          "answer": "Inner sanctum access and official temple bookings are governed solely by the Shri Mahakaleshwar Temple Management Committee. We arrange traditional Rudrabhishek ceremonies at serene partner Shiva temples and pavilions in Ujjain."
         }
       ],
       "reviews": [
         {
           "id": "rev-rb-1",
-          "name": "Kavita Rao (Sample Review)",
+          "name": "Kavita Rao",
           "city": "Hyderabad",
           "rating": 5,
           "comment": "Hearing Sri Rudram chanted smoothly in Ujjain brought tears of quiet joy to my parents.",

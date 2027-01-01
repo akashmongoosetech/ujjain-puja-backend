@@ -33,9 +33,9 @@ const chatbotSettingsSchema = new mongoose.Schema(
       trim: true,
       maxlength: 600,
     },
-    contactNumber: { type: String, default: '', trim: true, maxlength: 30 },
-    whatsappNumber: { type: String, default: '', trim: true, maxlength: 30 },
-    supportEmail: { type: String, default: '', trim: true, lowercase: true, maxlength: 160 },
+    contactNumber: { type: String, default: '+91-9685533878', trim: true, maxlength: 30 },
+    whatsappNumber: { type: String, default: '+91-9685533878', trim: true, maxlength: 30 },
+    supportEmail: { type: String, default: 'admin@sosapient.in', trim: true, lowercase: true, maxlength: 160 },
     suggestedQuestions: {
       type: [String],
       default: [
@@ -48,7 +48,7 @@ const chatbotSettingsSchema = new mongoose.Schema(
     businessInfo: {
       type: String,
       default:
-        'Ujjain Puja connects devotees across India and abroad with experienced Vedic pandits in Ujjain, Madhya Pradesh for both Online (remote live video sankalp) and Offline (in-person temple pavilion/ghat) rituals. Booking steps: sign in or register, choose a puja, select Online or Offline mode, pick a package tier, select date and time slot, enter sankalp/gotra details, and submit your booking request.',
+        'Ujjain Puja connects devotees across India and abroad with experienced Vedic pandits in Ujjain, Madhya Pradesh for both Online (remote live video sankalp) and Offline (in-person temple pavilion/ghat) rituals. Booking steps: sign in or register, choose a puja, select Online or Offline mode, pick a package tier, select date and time slot, enter sankalp/gotra details, and submit your booking request. Contact: +91-9685533878, admin@sosapient.in, Anand Nagar, Vasant Vihar, Ujjain, MP 456010',
       trim: true,
       maxlength: 4000,
     },
