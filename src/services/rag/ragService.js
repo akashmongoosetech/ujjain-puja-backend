@@ -7,7 +7,7 @@ import { searchSimilarKnowledge } from '../vectorSearch/vectorSearchService.js';
 import { formatCategoryKnowledge, formatPanditKnowledge, formatPujaKnowledge } from './knowledgeFormatter.js';
 
 const FOLLOW_UP_PATTERNS =
-  /\b(it|its|this|that|price|cost|fee|fees|duration|online|offline|book|samagri|benefits?|mode)\b|(इसकी|इसका|इसके|उसकी|उसका|कीमत|फीस|दक्षिणा|कैसे|कितना|कितनी|समय)/i;
+  /\b(it|its|this|that|price|cost|fee|fees|duration|online|offline|book|booking|samagri|benefits?|mode|price|pandit|priest|category|categories|contact|phone|email|whatsapp|support|help)\b|(इसकी|इसका|इसके|उसकी|उसका|कीमत|फीस|दक्षिणा|कैसे|कितना|कितनी|समय|बुक|बुकिंग|पंडित|श्रेणी|संपर्क|नंबर)/i;
 
 /**
  * Rewrites short follow-up queries using recent isolated session history so
@@ -106,45 +106,37 @@ export async function retrieveRagContext({
   });
 
   const hydrated = await hydrateFreshDocuments(rawResults);
-  const relevant = hydrated.filter((d) => Number(d.score || 0) >= minScore);
+
+  // More lenient filtering - also consider documents with decent relevance
+  // that might not meet the strict threshold but still contain useful info
+  const primaryResults = hydrated.filter((d) => Number(d.score || 0) >= minScore);
+  const secondaryResults = hydrated.filter((d) => Number(d.score || 0) >= Math.max(0.35, minScore * 0.6));
+
+  const relevant = primaryResults.length > 0 ? primaryResults : secondaryResults;
   const topScore = relevant.length > 0 ? Number(relevant[0].score || 0) : Number(hydrated[0]?.score || 0);
 
-  if (relevant.length === 0) {
-    return {
-      shouldFallback: true,
-      confidence: Math.max(0, Math.min(1, topScore)),
-      searchEngine,
-      sources: [],
-      contextText: '',
-      systemInstruction: buildGroundedSystemInstruction({
-        assistantName: chatbotSettings?.assistantName || 'Poojan Assistant',
-        fallbackMessage: chatbotSettings?.fallbackMessage || "I'm sorry, I couldn't find the exact information you're looking for.",
-        allowGeneralKnowledge: Boolean(chatbotSettings?.allowGeneralKnowledge),
-      }),
-    };
-  }
-
-  const contextBlocks = relevant.map(
-    (doc, idx) =>
-      `<doc index="${idx + 1}" type="${doc.sourceType}" id="${doc.sourceId}" updatedAt="${doc.sourceUpdatedAt ? new Date(doc.sourceUpdatedAt).toISOString() : ''}" relevance="${Number(doc.score || 0).toFixed(3)}">\n${doc.content}\n</doc>`
-  );
-
-  const sources = relevant.map((doc) => ({
-    sourceType: doc.sourceType,
-    sourceId: String(doc.sourceId),
-    title: doc.title,
-    slug: doc.slug || '',
-    href: doc.href || '',
-    score: Number(Number(doc.score || 0).toFixed(3)),
-    sourceUpdatedAt: doc.sourceUpdatedAt || null,
-  }));
+  // If we have results but they're very low confidence, still try to answer with disclaimer
+  const shouldFallback = relevant.length === 0;
 
   return {
-    shouldFallback: false,
+    shouldFallback,
     confidence: Math.max(0, Math.min(1, topScore)),
     searchEngine,
-    sources,
-    contextText: `<retrieved_database_context>\n${contextBlocks.join('\n\n')}\n</retrieved_database_context>`,
+    sources: relevant.map((doc) => ({
+      sourceType: doc.sourceType,
+      sourceId: String(doc.sourceId),
+      title: doc.title,
+      slug: doc.slug || '',
+      href: doc.href || '',
+      score: Number(Number(doc.score || 0).toFixed(3)),
+      sourceUpdatedAt: doc.sourceUpdatedAt || null,
+    })),
+    contextText: relevant.length > 0
+      ? `<retrieved_database_context>\n${relevant.map(
+          (doc, idx) =>
+            `<doc index="${idx + 1}" type="${doc.sourceType}" id="${doc.sourceId}" updatedAt="${doc.sourceUpdatedAt ? new Date(doc.sourceUpdatedAt).toISOString() : ''}" relevance="${Number(doc.score || 0).toFixed(3)}">\n${doc.content}\n</doc>`
+        ).join('\n\n')}\n</retrieved_database_context>`
+      : '',
     systemInstruction: buildGroundedSystemInstruction({
       assistantName: chatbotSettings?.assistantName || 'Poojan Assistant',
       fallbackMessage: chatbotSettings?.fallbackMessage || "I'm sorry, I couldn't find the exact information you're looking for.",

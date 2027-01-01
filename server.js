@@ -7,6 +7,8 @@ import jwt from 'jsonwebtoken';
 import { User } from './src/models/User.js';
 import { Admin } from './src/models/Admin.js';
 import { verifyEmailTransport } from './src/services/emailService.js';
+import { setSocketIO } from './src/services/notificationService.js';
+import { setKnowledgeSyncSocketIO } from './src/services/rag/knowledgeSyncService.js';
 
 async function startServer() {
   try {
@@ -91,6 +93,10 @@ async function startServer() {
 
     // Expose io instance for other modules to emit real-time events
     global.io = io;
+    // Also inject into notificationService for better testability (HIGH-004)
+    setSocketIO(io);
+    // Inject into knowledgeSyncService for real-time knowledge sync updates
+    setKnowledgeSyncSocketIO(io);
 
     const shutdown = async (signal) => {
       console.log(`\n[SERVER] Received ${signal}. Shutting down gracefully...`);

@@ -5,7 +5,7 @@ import { amountsMatch } from './paymentRules.js';
 
 const SANDBOX_BASE_URL = 'https://sandbox.cashfree.com/pg';
 const PRODUCTION_BASE_URL = 'https://api.cashfree.com/pg';
-const MAX_WEBHOOK_AGE_MS = 5 * 60 * 1000; // 5 minutes replay protection window
+const MAX_WEBHOOK_AGE_MS = 2 * 60 * 1000; // 2 minutes replay protection window (reduced from 5min for security)
 
 export function getCashfreeBaseUrl() {
   return env.cashfreeEnvironment === 'PRODUCTION' ? PRODUCTION_BASE_URL : SANDBOX_BASE_URL;

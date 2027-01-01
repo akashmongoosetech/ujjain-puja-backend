@@ -50,7 +50,7 @@ const chatMessageSchema = new mongoose.Schema(
     },
     searchEngine: {
       type: String,
-      enum: ['atlas_vector_search', 'cosine_fallback', 'none'],
+      enum: ['atlas_vector_search', 'cosine_fallback', 'none', 'intent_classifier'],
       default: 'none',
     },
     provider: {
@@ -60,6 +60,37 @@ const chatMessageSchema = new mongoose.Schema(
     model: {
       type: String,
       default: '',
+    },
+    intent: {
+      type: String,
+      enum: [
+        'greeting',
+        'farewell',
+        'thanks',
+        'general_conversation',
+        'puja_information',
+        'puja_pricing',
+        'puja_categories',
+        'booking_information',
+        'online_offline_booking',
+        'pandit_information',
+        'payment_information',
+        'donation_information',
+        'booking_status',
+        'payment_status',
+        'website_navigation',
+        'contact_request',
+        'unknown',
+      ],
+      default: 'unknown',
+    },
+    requiresHumanSupport: {
+      type: Boolean,
+      default: false,
+    },
+    showContactForm: {
+      type: Boolean,
+      default: false,
     },
   },
   {

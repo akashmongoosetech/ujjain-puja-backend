@@ -23,44 +23,82 @@ export function isGeminiConfigured() {
   return Boolean(env.geminiApiKey && env.geminiApiKey.trim().length > 0);
 }
 
-export async function geminiGenerateText({ systemInstruction, input, signal }) {
+export async function geminiGenerateText({ systemInstruction, input, tools, signal }) {
   const ai = getClient();
-  const interaction = await ai.interactions.create(
-    {
+  const contents = [
+    { role: 'user', parts: [{ text: input }] },
+  ];
+
+  const config = {
+    system_instruction: systemInstruction,
+    generation_config: { thinking_level: 'low', temperature: 0.2 },
+  };
+
+  if (tools && tools.length > 0) {
+    config.tools = [{ functionDeclarations: tools }];
+  }
+
+  const result = await ai.models.generateContent({
+    model: env.geminiChatModel,
+    contents,
+    config,
+  }, signal ? { signal } : undefined);
+
+  // Handle function calls
+  if (result.functionCalls && result.functionCalls.length > 0) {
+    return {
+      text: '',
+      functionCalls: result.functionCalls,
       model: env.geminiChatModel,
-      input,
-      system_instruction: systemInstruction,
-      generation_config: { thinking_level: 'low' },
-      store: false,
-    },
-    signal ? { signal } : undefined
-  );
+      provider: 'gemini',
+    };
+  }
+
   return {
-    text: (interaction.output_text || '').trim(),
+    text: (result.text || '').trim(),
     model: env.geminiChatModel,
     provider: 'gemini',
   };
 }
 
-export async function* geminiStreamText({ systemInstruction, input, signal }) {
+export async function* geminiStreamText({ systemInstruction, input, tools, signal }) {
   const ai = getClient();
-  const stream = await ai.interactions.create(
-    {
-      model: env.geminiChatModel,
-      input,
-      system_instruction: systemInstruction,
-      generation_config: { thinking_level: 'low' },
-      stream: true,
-      store: false,
-    },
-    signal ? { signal } : undefined
-  );
+  const contents = [
+    { role: 'user', parts: [{ text: input }] },
+  ];
 
-  for await (const event of stream) {
+  const config = {
+    system_instruction: systemInstruction,
+    generation_config: { thinking_level: 'low', temperature: 0.2 },
+  };
+
+  if (tools && tools.length > 0) {
+    config.tools = [{ functionDeclarations: tools }];
+  }
+
+  const stream = await ai.models.generateContentStream({
+    model: env.geminiChatModel,
+    contents,
+    config,
+  }, signal ? { signal } : undefined);
+
+  let hasFunctionCalls = false;
+  for await (const chunk of stream) {
     if (signal?.aborted) break;
-    if (event.event_type === 'step.delta' && event.delta?.type === 'text' && event.delta.text) {
-      yield event.delta.text;
+
+    if (chunk.functionCalls && chunk.functionCalls.length > 0) {
+      hasFunctionCalls = true;
+      yield { type: 'function_calls', functionCalls: chunk.functionCalls };
+      continue;
     }
+
+    if (chunk.text) {
+      yield { type: 'text', text: chunk.text };
+    }
+  }
+
+  if (hasFunctionCalls) {
+    yield { type: 'done_with_function_calls' };
   }
 }
 

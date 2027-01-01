@@ -60,6 +60,9 @@ const chatbotSettingsSchema = new mongoose.Schema(
     minRelevanceScore: { type: Number, default: 0.58, min: 0.1, max: 0.95 },
     maxContextDocs: { type: Number, default: 6, min: 1, max: 12 },
     maxHistoryMessages: { type: Number, default: 8, min: 2, max: 20 },
+    maxContextTokens: { type: Number, default: 4000, min: 1000, max: 8000 },
+    summaryTriggerRatio: { type: Number, default: 0.75, min: 0.5, max: 0.9 },
+    summaryMaxTokens: { type: Number, default: 800, min: 200, max: 2000 },
     syncMeta: {
       lastFullSyncAt: { type: Date, default: null },
       lastSyncStatus: {

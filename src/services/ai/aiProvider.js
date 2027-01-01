@@ -11,6 +11,8 @@ import {
   openAiGenerateText,
   openAiStreamText,
 } from './openaiProvider.js';
+import { AUTHENTICATED_USER_TOOLS } from '../chatbot/authenticatedUserTools.js';
+import { ADMIN_TOOLS } from '../chatbot/adminTools.js';
 
 export function getActiveProviderName() {
   return env.aiProvider === 'openai' ? 'openai' : 'gemini';
@@ -38,19 +40,30 @@ export function isAiConfigured() {
   return getActiveAiInfo().configured;
 }
 
-export async function generateGroundedResponse(params) {
-  if (getActiveProviderName() === 'openai') {
-    return openAiGenerateText(params);
+export function getAvailableTools(isAuthenticated = false, isAdmin = false) {
+  if (!isAuthenticated) return [];
+  const tools = [...AUTHENTICATED_USER_TOOLS];
+  if (isAdmin) {
+    tools.push(...ADMIN_TOOLS);
   }
-  return geminiGenerateText(params);
+  return tools;
+}
+
+export async function generateGroundedResponse(params) {
+  const tools = getAvailableTools(params.isAuthenticated, params.isAdmin);
+  if (getActiveProviderName() === 'openai') {
+    return openAiGenerateText({ ...params, tools });
+  }
+  return geminiGenerateText({ ...params, tools });
 }
 
 export async function* streamGroundedResponse(params) {
+  const tools = getAvailableTools(params.isAuthenticated, params.isAdmin);
   if (getActiveProviderName() === 'openai') {
-    yield* openAiStreamText(params);
+    yield* openAiStreamText({ ...params, tools });
     return;
   }
-  yield* geminiStreamText(params);
+  yield* geminiStreamText({ ...params, tools });
 }
 
 export async function embedTextsWithProvider(texts) {

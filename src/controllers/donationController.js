@@ -20,6 +20,7 @@ import {
   isReceiptServiceAvailable,
   saveReceiptPDF,
   nextReceiptSequence,
+  isReceiptTokenExpired,
 } from '../services/receiptService.js';
 import {
   sendDonationSuccessEmail,
@@ -742,6 +743,11 @@ export const downloadReceipt = asyncHandler(async (req, res) => {
   const tokenHash = hashReceiptToken(token);
   const donationByHash = await Donation.findOne({ receiptAccessTokenHash: tokenHash });
   if (!donationByHash) throw notFound('Invalid or expired receipt token.');
+
+  // Check token expiry (HIGH-002: 90-day TTL)
+  if (donationByHash.receiptGeneratedAt && isReceiptTokenExpired(donationByHash.receiptGeneratedAt)) {
+    throw notFound('Receipt access token has expired.', 'TOKEN_EXPIRED');
+  }
 
   if (donationByHash.paymentStatus !== 'SUCCESS') {
     throw notFound('Receipt is not available for this donation.');

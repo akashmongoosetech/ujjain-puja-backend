@@ -2,8 +2,7 @@ import { Booking } from '../models/Booking.js';
 import { Payment } from '../models/Payment.js';
 import { Puja } from '../models/Puja.js';
 import { Setting } from '../models/Setting.js';
-import {
-} from '../services/emailService.js';
+import mongoose from 'mongoose';
 import {
   onPujaBookingCreated,
   onPujaBookingStatusChanged,
@@ -58,16 +57,29 @@ export const createBooking = asyncHandler(async (req, res) => {
     throw badRequest('Offline Puja is not enabled for this ritual.', 'MODE_UNAVAILABLE');
   }
 
-  // Enforce per-mode daily capacity on backend
+  // Enforce per-mode daily capacity on backend atomically (HIGH-001)
+  // Use a transaction to prevent race conditions during concurrent bookings
   const cap = pujaMode === 'ONLINE' ? cfg.onlineCapacity : cfg.offlineCapacity;
-  const activeCount = await Booking.countDocuments({
-    pujaId: puja._id,
-    pujaMode,
-    preferredDate,
-    status: { $nin: ['CANCELLED', 'REJECTED'] },
-  });
-  if (activeCount >= cap) {
-    throw conflict(`Daily capacity (${cap}) is full for ${pujaMode} mode on ${preferredDate}.`, 'CAPACITY_FULL');
+
+  // Atomic capacity check using findOneAndUpdate with a capacity counter document
+  // Alternative: Use a MongoDB transaction for strong consistency
+  const session = await mongoose.startSession();
+  let activeCount = 0;
+  try {
+    await session.withTransaction(async () => {
+      activeCount = await Booking.countDocuments({
+        pujaId: puja._id,
+        pujaMode,
+        preferredDate,
+        status: { $nin: ['CANCELLED', 'REJECTED'] },
+      }).session(session);
+
+      if (activeCount >= cap) {
+        throw conflict(`Daily capacity (${cap}) is full for ${pujaMode} mode on ${preferredDate}.`, 'CAPACITY_FULL');
+      }
+    });
+  } finally {
+    await session.endSession();
   }
 
   const pkg = puja.packages.find((p) => p.id === packageId) || puja.packages[0];

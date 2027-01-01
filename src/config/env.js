@@ -7,6 +7,13 @@ const envFile = process.env.NODE_ENV ? `.env.${process.env.NODE_ENV}` : '.env';
 dotenv.config({ path: [envFile, '.env'] });
 
 const requiredInProd = ['MONGODB_URI', 'JWT_SECRET'];
+const requiredAlways = ['JWT_SECRET'];
+
+// JWT_SECRET is required in ALL environments (no default allowed)
+const missingAlways = requiredAlways.filter((key) => !process.env[key]);
+if (missingAlways.length > 0) {
+  throw new Error(`Missing required environment variables: ${missingAlways.join(', ')}. JWT_SECRET must be set in all environments.`);
+}
 
 if (process.env.NODE_ENV === 'production') {
   const missing = requiredInProd.filter((key) => !process.env[key]);
@@ -33,7 +40,7 @@ export const env = {
 
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/poojan',
 
-  jwtSecret: process.env.JWT_SECRET || 'dev_only_change_this_secret_before_deploy_32chars',
+  jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   jwtCookieName: process.env.JWT_COOKIE_NAME || 'poojan_token',
 

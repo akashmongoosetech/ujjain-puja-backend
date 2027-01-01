@@ -14,8 +14,30 @@ export function isOpenAiConfigured() {
   return Boolean(env.openaiApiKey && env.openaiApiKey.trim().length > 0);
 }
 
-export async function openAiGenerateText({ systemInstruction, input, signal }) {
+export async function openAiGenerateText({ systemInstruction, input, tools, signal }) {
   const apiKey = ensureOpenAiKey();
+  const body = {
+    model: env.openaiChatModel,
+    messages: [
+      { role: 'system', content: systemInstruction },
+      { role: 'user', content: typeof input === 'string' ? input : JSON.stringify(input) },
+    ],
+    max_tokens: 900,
+    temperature: 0.2,
+  };
+
+  if (tools && tools.length > 0) {
+    body.tools = tools.map((t) => ({
+      type: 'function',
+      function: {
+        name: t.name,
+        description: t.description,
+        parameters: t.parameters,
+      },
+    }));
+    body.tool_choice = 'auto';
+  }
+
   const response = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     signal,
@@ -23,14 +45,7 @@ export async function openAiGenerateText({ systemInstruction, input, signal }) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({
-      model: env.openaiChatModel,
-      messages: [
-        { role: 'system', content: systemInstruction },
-        { role: 'user', content: typeof input === 'string' ? input : JSON.stringify(input) },
-      ],
-      max_tokens: 900,
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
@@ -41,15 +56,53 @@ export async function openAiGenerateText({ systemInstruction, input, signal }) {
   }
 
   const data = await response.json();
+  const message = data?.choices?.[0]?.message;
+
+  if (message?.tool_calls && message.tool_calls.length > 0) {
+    return {
+      text: '',
+      functionCalls: message.tool_calls.map((tc) => ({
+        name: tc.function.name,
+        args: JSON.parse(tc.function.arguments),
+        id: tc.id,
+      })),
+      model: env.openaiChatModel,
+      provider: 'openai',
+    };
+  }
+
   return {
-    text: (data?.choices?.[0]?.message?.content || '').trim(),
+    text: (message?.content || '').trim(),
     model: env.openaiChatModel,
     provider: 'openai',
   };
 }
 
-export async function* openAiStreamText({ systemInstruction, input, signal }) {
+export async function* openAiStreamText({ systemInstruction, input, tools, signal }) {
   const apiKey = ensureOpenAiKey();
+  const body = {
+    model: env.openaiChatModel,
+    stream: true,
+    messages: [
+      { role: 'system', content: systemInstruction },
+      { role: 'user', content: typeof input === 'string' ? input : JSON.stringify(input) },
+    ],
+    max_tokens: 900,
+    temperature: 0.2,
+  };
+
+  if (tools && tools.length > 0) {
+    body.tools = tools.map((t) => ({
+      type: 'function',
+      function: {
+        name: t.name,
+        description: t.description,
+        parameters: t.parameters,
+      },
+    }));
+    body.tool_choice = 'auto';
+  }
+
   const response = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     signal,
@@ -57,20 +110,12 @@ export async function* openAiStreamText({ systemInstruction, input, signal }) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({
-      model: env.openaiChatModel,
-      stream: true,
-      messages: [
-        { role: 'system', content: systemInstruction },
-        { role: 'user', content: typeof input === 'string' ? input : JSON.stringify(input) },
-      ],
-      max_tokens: 900,
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok || !response.body) {
-    const body = await response.text().catch(() => '');
-    const err = new Error(`OpenAI stream failed (${response.status}): ${body.slice(0, 200)}`);
+    const bodyText = await response.text().catch(() => '');
+    const err = new Error(`OpenAI stream failed (${response.status}): ${bodyText.slice(0, 200)}`);
     err.statusCode = response.status === 429 ? 429 : 502;
     throw err;
   }
@@ -93,8 +138,15 @@ export async function* openAiStreamText({ systemInstruction, input, signal }) {
       if (payload === '[DONE]') return;
       try {
         const parsed = JSON.parse(payload);
-        const token = parsed?.choices?.[0]?.delta?.content;
-        if (token) yield token;
+        const delta = parsed?.choices?.[0]?.delta;
+        if (delta?.tool_calls && delta.tool_calls.length > 0) {
+          for (const tc of delta.tool_calls) {
+            yield { type: 'function_call_delta', toolCall: tc };
+          }
+        }
+        if (delta?.content) {
+          yield { type: 'text', text: delta.content };
+        }
       } catch {
         // Skip malformed chunk
       }
