@@ -120,6 +120,8 @@ export function getProvidersStatus(settings = null) {
       ? 'PARTIALLY_CONFIGURED'
       : 'NOT_CONNECTED';
 
+  const indexNowConfigured = Boolean(env.indexNowKey && env.indexNowHost);
+
   return [
     {
       provider: 'GOOGLE_SEARCH_CONSOLE',
@@ -150,6 +152,19 @@ export function getProvidersStatus(settings = null) {
           : bingStatus === 'PARTIALLY_CONFIGURED'
             ? 'Set both BING_SITE_URL and BING_WEBMASTER_API_KEY in backend environment variables.'
             : 'Not configured. Add BING_WEBMASTER_API_KEY and BING_SITE_URL in backend environment variables to enable live URL & sitemap submissions.',
+    },
+    {
+      provider: 'INDEXNOW',
+      name: 'IndexNow Protocol',
+      status: indexNowConfigured ? 'CONNECTED' : 'NOT_CONNECTED',
+      configuredProperty: env.indexNowHost || '',
+      credentialsConfigured: indexNowConfigured,
+      supportedOperations: ['SUBMIT_URLS'],
+      unsupportedOperations: [],
+      note:
+        indexNowConfigured
+          ? 'Configured for instant indexing on Bing, Yandex, Seznam, Yep, Naver, and other participating engines. Supports bulk URL submission.'
+          : 'Set INDEXNOW_KEY (from indexnow.org) and INDEXNOW_HOST in backend environment variables to enable instant indexing via IndexNow protocol.',
     },
     {
       provider: 'GOOGLE_INDEXING_API',
@@ -498,4 +513,139 @@ export async function submitUrlToBing({ settings, url }) {
       error: err.message || 'Failed contacting Bing Webmaster Tools API.',
     };
   }
+}
+
+/**
+ * Submit URLs via IndexNow protocol for instant indexing on participating search engines
+ * (Bing, Yandex, Seznam, Yep, Naver, etc.)
+ *
+ * @param {Object} params
+ * @param {string[]} params.urls - Array of URLs to submit
+ * @param {string} [params.key] - IndexNow API key (optional, uses env.INDEXNOW_KEY if not provided)
+ * @param {string} [params.host] - Host/domain (optional, uses env.INDEXNOW_HOST if not provided)
+ * @returns {Object} Result with ok status and details
+ */
+export async function submitUrlsToIndexNow({ urls, key, host }) {
+  const indexNowKey = key || env.indexNowKey;
+  const indexNowHost = host || env.indexNowHost;
+
+  if (!indexNowKey || !indexNowHost) {
+    return {
+      ok: false,
+      provider: 'INDEXNOW',
+      operation: 'SUBMIT_URLS',
+      internalStatus: 'SKIPPED',
+      externalStatus: 'NOT_CONFIGURED',
+      httpStatus: null,
+      response: '',
+      error: 'IndexNow key or host not configured. Set INDEXNOW_KEY and INDEXNOW_HOST in environment variables.',
+    };
+  }
+
+  if (!Array.isArray(urls) || urls.length === 0) {
+    return {
+      ok: false,
+      provider: 'INDEXNOW',
+      operation: 'SUBMIT_URLS',
+      internalStatus: 'FAILED',
+      externalStatus: 'ERROR',
+      httpStatus: null,
+      response: '',
+      error: 'No URLs provided for IndexNow submission.',
+    };
+  }
+
+  // Validate all URLs
+  const validUrls = [];
+  for (const url of urls) {
+    const safeUrl = validateSafePublicUrl(url, { blockPrivateIps: true });
+    if (safeUrl.valid) {
+      validUrls.push(safeUrl.normalizedUrl);
+    }
+  }
+
+  if (validUrls.length === 0) {
+    return {
+      ok: false,
+      provider: 'INDEXNOW',
+      operation: 'SUBMIT_URLS',
+      internalStatus: 'FAILED',
+      externalStatus: 'ERROR',
+      httpStatus: null,
+      response: '',
+      error: 'No valid URLs provided for IndexNow submission.',
+    };
+  }
+
+  try {
+    const endpoint = `https://${indexNowHost}/indexnow`;
+    const body = {
+      host: indexNowHost,
+      key: indexNowKey,
+      keyLocation: `https://${indexNowHost}/${indexNowKey}.txt`,
+      urlList: validUrls,
+    };
+
+    const res = await fetchWithTimeout(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'User-Agent': 'UjjainPuja-IndexNow/1.0',
+      },
+      body: JSON.stringify(body),
+    });
+
+    const text = await res.text().catch(() => '');
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        provider: 'INDEXNOW',
+        operation: 'SUBMIT_URLS',
+        internalStatus: 'FAILED',
+        externalStatus: res.status === 400 ? 'REJECTED' : 'ERROR',
+        httpStatus: res.status,
+        response: truncateResponse(text),
+        error: `IndexNow submission failed with HTTP ${res.status}.`,
+      };
+    }
+
+    return {
+      ok: true,
+      provider: 'INDEXNOW',
+      operation: 'SUBMIT_URLS',
+      internalStatus: 'SUCCESS',
+      externalStatus: 'SUBMITTED',
+      httpStatus: res.status,
+      response: truncateResponse(text || `Submitted ${validUrls.length} URL(s) to IndexNow.`),
+      error: '',
+      submittedCount: validUrls.length,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      provider: 'INDEXNOW',
+      operation: 'SUBMIT_URLS',
+      internalStatus: 'FAILED',
+      externalStatus: 'ERROR',
+      httpStatus: null,
+      response: '',
+      error: err.message || 'Failed contacting IndexNow endpoint.',
+    };
+  }
+}
+
+/**
+ * Get IndexNow configuration status
+ */
+export function getIndexNowStatus() {
+  return {
+    configured: Boolean(env.indexNowKey && env.indexNowHost),
+    host: env.indexNowHost || '',
+    keyConfigured: Boolean(env.indexNowKey),
+    supportedOperations: ['SUBMIT_URLS'],
+    note: env.indexNowKey && env.indexNowHost
+      ? 'IndexNow is configured for instant indexing on Bing, Yandex, Seznam, Yep, and other participating engines.'
+      : 'Set INDEXNOW_KEY (from indexnow.org) and INDEXNOW_HOST in backend environment variables to enable IndexNow submissions.',
+  };
 }

@@ -1,5 +1,25 @@
 import mongoose from 'mongoose';
 
+const galleryCategorySeoSchema = new mongoose.Schema(
+  {
+    metaTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    metaDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    canonicalUrl: { type: String, trim: true, default: '', maxlength: 500 },
+    ogTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    ogDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    ogImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    twitterTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    twitterDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    twitterImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    focusKeyword: { type: String, trim: true, default: '', maxlength: 120 },
+    secondaryKeywords: { type: [String], default: [] },
+    schemaType: { type: String, trim: true, default: 'CollectionPage', maxlength: 40 },
+    noIndex: { type: Boolean, default: false },
+    noFollow: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
 const galleryCategorySchema = new mongoose.Schema(
   {
     name: {
@@ -24,6 +44,18 @@ const galleryCategorySchema = new mongoose.Schema(
       default: '',
       maxlength: 400,
     },
+    image: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 1000,
+    },
+    imageAlt: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 200,
+    },
     isActive: {
       type: Boolean,
       default: true,
@@ -34,6 +66,7 @@ const galleryCategorySchema = new mongoose.Schema(
       default: 0,
       index: true,
     },
+    seo: { type: galleryCategorySeoSchema, default: () => ({}) },
   },
   {
     timestamps: true,

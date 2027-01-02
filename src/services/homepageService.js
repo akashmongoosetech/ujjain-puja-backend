@@ -65,6 +65,7 @@ export async function updateAdminHomepageSettings(payload, adminId) {
     testimonials: { ...(currentDoc.testimonials || {}), ...(payload?.testimonials || {}) },
     whyChooseUs: { ...(currentDoc.whyChooseUs || {}), ...(payload?.whyChooseUs || {}) },
     howItWorks: { ...(currentDoc.howItWorks || {}), ...(payload?.howItWorks || {}) },
+    seo: { ...(currentDoc.seo || {}), ...(payload?.seo || {}) },
   });
 
   const updated = await HomepageSettings.findOneAndUpdate(
@@ -78,6 +79,7 @@ export async function updateAdminHomepageSettings(payload, adminId) {
         testimonials: merged.testimonials,
         whyChooseUs: merged.whyChooseUs,
         howItWorks: merged.howItWorks,
+        seo: merged.seo,
         updatedBy: adminId || null,
       },
     },
@@ -99,6 +101,7 @@ export async function resetAdminHomepageSettings(adminId) {
         testimonials: DEFAULT_HOMEPAGE_SETTINGS.testimonials,
         whyChooseUs: DEFAULT_HOMEPAGE_SETTINGS.whyChooseUs,
         howItWorks: DEFAULT_HOMEPAGE_SETTINGS.howItWorks,
+        seo: DEFAULT_HOMEPAGE_SETTINGS.seo,
         updatedBy: adminId || null,
       },
     },
@@ -295,6 +298,7 @@ export async function getPublicHomepagePayload() {
 
   return {
     config,
+    seo: settingsDoc?.seo || {},
     featuredServices,
     services: {
       pujas,

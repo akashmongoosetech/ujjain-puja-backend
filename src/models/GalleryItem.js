@@ -1,5 +1,25 @@
 import mongoose from 'mongoose';
 
+const galleryItemSeoSchema = new mongoose.Schema(
+  {
+    metaTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    metaDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    canonicalUrl: { type: String, trim: true, default: '', maxlength: 500 },
+    ogTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    ogDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    ogImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    twitterTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    twitterDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    twitterImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    focusKeyword: { type: String, trim: true, default: '', maxlength: 120 },
+    secondaryKeywords: { type: [String], default: [] },
+    schemaType: { type: String, trim: true, default: 'ImageObject', maxlength: 40 },
+    noIndex: { type: Boolean, default: false },
+    noFollow: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
 const galleryItemSchema = new mongoose.Schema(
   {
     mediaType: {
@@ -70,6 +90,7 @@ const galleryItemSchema = new mongoose.Schema(
       default: 0,
       index: true,
     },
+    seo: { type: galleryItemSeoSchema, default: () => ({}) },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Admin',

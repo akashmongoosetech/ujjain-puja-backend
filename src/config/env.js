@@ -117,4 +117,8 @@ export const env = {
   bingSiteUrl: process.env.BING_SITE_URL || '',
   seoJobWorkerEnabled: process.env.SEO_JOB_WORKER_ENABLED !== 'false',
   seoJobPollIntervalMs: Number(process.env.SEO_JOB_POLL_INTERVAL_MS) || 15000,
+
+  // IndexNow Protocol (for instant indexing on Bing, Yandex, Seznam, Yep, etc.)
+  indexNowKey: process.env.INDEXNOW_KEY || '',
+  indexNowHost: process.env.INDEXNOW_HOST || '',
 };

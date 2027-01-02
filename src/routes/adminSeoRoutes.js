@@ -5,9 +5,15 @@ import { validate } from '../middleware/validate.js';
 import {
   createAdminRedirect,
   deleteAdminRedirect,
+  generateAiSeoForBlog,
+  generateAiSeoForCategory,
+  generateAiSeoForHomepage,
+  generateAiSeoForPuja,
+  generateAiSeoForStaticPage,
   getAeoGeoStatus,
   getAdminSeoAudit,
   getAdminSeoSettings,
+  getIndexNowStatus,
   getSearchEngineProviders,
   getWebsiteSeoDashboard,
   getWebsiteUrlDetails,
@@ -23,16 +29,24 @@ import {
   triggerIndexSingleUrl,
   triggerProcessJobsNow,
   triggerRefreshAeoGeo,
+  triggerRegenerateImageSitemap,
   triggerRegenerateSitemap,
   triggerReindexSingleUrl,
   triggerRetryFailedJobs,
   triggerRetryJob,
   triggerRunAudit,
+  triggerSubmitIndexNow,
   triggerSubmitSitemap,
   triggerSyncAllUrls,
   triggerSyncLlms,
   triggerSyncSingleUrl,
   updateAdminSeoSettings,
+  // Keyword Strategy (Phase 5)
+  analyzeKeywordDensity,
+  getKeywordSuggestions,
+  validateKeywordStrategy,
+  getKeywordClusters,
+  getRelevantKeywords,
 } from '../controllers/seoController.js';
 import {
   buildSyncSchema,
@@ -78,6 +92,7 @@ router.post('/reindex', manualActionLimiter, validate(indexUrlSchema), triggerRe
 router.post('/bulk-index', manualActionLimiter, validate(bulkIndexSchema), triggerBulkIndex);
 
 router.post('/sitemap/regenerate', manualActionLimiter, triggerRegenerateSitemap);
+router.post('/sitemap/regenerate-image', manualActionLimiter, triggerRegenerateImageSitemap);
 router.post('/sitemap/submit', manualActionLimiter, validate(submitSitemapSchema), triggerSubmitSitemap);
 router.post('/llms/sync', manualActionLimiter, triggerSyncLlms);
 
@@ -96,5 +111,23 @@ router.get('/history', listIndexingHistory);
 router.get('/changes', listWebsiteChangeLogs);
 router.get('/providers', getSearchEngineProviders);
 router.post('/build-sync', manualActionLimiter, validate(buildSyncSchema), triggerBuildSync);
+
+// IndexNow Protocol
+router.get('/indexnow/status', getIndexNowStatus);
+router.post('/indexnow/submit', manualActionLimiter, triggerSubmitIndexNow);
+
+// AI-Powered SEO Generation (Phase 3)
+router.post('/generate/puja', manualActionLimiter, generateAiSeoForPuja);
+router.post('/generate/blog', manualActionLimiter, generateAiSeoForBlog);
+router.post('/generate/category', manualActionLimiter, generateAiSeoForCategory);
+router.post('/generate/static-page', manualActionLimiter, generateAiSeoForStaticPage);
+router.post('/generate/homepage', manualActionLimiter, generateAiSeoForHomepage);
+
+// Keyword Strategy (Phase 5)
+router.post('/keywords/analyze-density', manualActionLimiter, analyzeKeywordDensity);
+router.post('/keywords/suggestions', manualActionLimiter, getKeywordSuggestions);
+router.post('/keywords/validate', manualActionLimiter, validateKeywordStrategy);
+router.get('/keywords/clusters', getKeywordClusters);
+router.post('/keywords/relevant', getRelevantKeywords);
 
 export default router;

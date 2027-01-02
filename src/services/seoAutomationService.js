@@ -32,11 +32,13 @@ import {
 } from './seoService.js';
 import {
   getProvidersStatus,
+  getIndexNowStatus,
   inspectUrlInGsc,
   requestGscDirectIndexing,
   submitSitemapToBing,
   submitSitemapToGsc,
   submitUrlToBing,
+  submitUrlsToIndexNow,
 } from './indexingProvidersService.js';
 
 function formatDocError(err) {
@@ -669,6 +671,17 @@ export async function emitContentChange({
         dedupeKey: 'SUBMIT_SITEMAP:AUTO',
         payload: { provider: 'ALL' },
         priority: 4,
+        maxAttempts,
+        initiatedBy: 'AUTOMATIC',
+        adminId,
+      });
+
+      // Also queue IndexNow submission for instant indexing
+      await enqueueDeduplicatedJob({
+        jobType: 'SUBMIT_INDEXNOW',
+        dedupeKey: 'SUBMIT_INDEXNOW:AUTO',
+        payload: { affectedPath: normPath },
+        priority: 3,
         maxAttempts,
         initiatedBy: 'AUTOMATIC',
         adminId,

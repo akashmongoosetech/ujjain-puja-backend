@@ -7,6 +7,26 @@ import {
   DEFAULT_HOMEPAGE_SETTINGS,
 } from '../services/homepageRules.js';
 
+const homepageSeoSchema = new mongoose.Schema(
+  {
+    metaTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    metaDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    canonicalUrl: { type: String, trim: true, default: '', maxlength: 500 },
+    ogTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    ogDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    ogImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    twitterTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    twitterDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    twitterImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    focusKeyword: { type: String, trim: true, default: '', maxlength: 120 },
+    secondaryKeywords: { type: [String], default: [] },
+    schemaType: { type: String, trim: true, default: 'WebSite', maxlength: 40 },
+    noIndex: { type: Boolean, default: false },
+    noFollow: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
 const whyChooseItemSchema = new mongoose.Schema(
   {
     id: { type: String, required: true, trim: true, maxlength: 60 },
@@ -124,6 +144,7 @@ const homepageSettingsSchema = new mongoose.Schema(
       },
       steps: { type: [howItWorksStepSchema], default: () => DEFAULT_HOMEPAGE_SETTINGS.howItWorks.steps },
     },
+    seo: { type: homepageSeoSchema, default: () => ({}) },
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Admin',

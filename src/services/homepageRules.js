@@ -165,6 +165,22 @@ export const DEFAULT_HOMEPAGE_SETTINGS = {
       'Five straightforward steps aligned with our Puja, Kundli, Local Taxi, and Long-Distance Cab booking flows.',
     steps: DEFAULT_HOW_IT_WORKS_STEPS,
   },
+  seo: {
+    metaTitle: '',
+    metaDescription: '',
+    canonicalUrl: '',
+    ogTitle: '',
+    ogDescription: '',
+    ogImageUrl: '',
+    twitterTitle: '',
+    twitterDescription: '',
+    twitterImageUrl: '',
+    focusKeyword: '',
+    secondaryKeywords: [],
+    schemaType: 'WebSite',
+    noIndex: false,
+    noFollow: false,
+  },
 };
 
 export const ALLOWED_SERVICE_KEYS = ['puja', 'kundli', 'taxi', 'cab'];
@@ -364,6 +380,24 @@ export function mergeHomepageSettings(doc) {
       heading: sanitizeString(how.heading, 120) || DEFAULT_HOMEPAGE_SETTINGS.howItWorks.heading,
       description: sanitizeString(how.description, 320) || DEFAULT_HOMEPAGE_SETTINGS.howItWorks.description,
       steps: Array.isArray(how.steps) ? normalizeHowItWorksSteps(how.steps) : DEFAULT_HOW_IT_WORKS_STEPS,
+    },
+    seo: {
+      metaTitle: sanitizeString(seo?.metaTitle, 160) || '',
+      metaDescription: sanitizeString(seo?.metaDescription, 320) || '',
+      canonicalUrl: sanitizeString(seo?.canonicalUrl, 500) || '',
+      ogTitle: sanitizeString(seo?.ogTitle, 160) || '',
+      ogDescription: sanitizeString(seo?.ogDescription, 320) || '',
+      ogImageUrl: sanitizeString(seo?.ogImageUrl, 1000) || '',
+      twitterTitle: sanitizeString(seo?.twitterTitle, 160) || '',
+      twitterDescription: sanitizeString(seo?.twitterDescription, 320) || '',
+      twitterImageUrl: sanitizeString(seo?.twitterImageUrl, 1000) || '',
+      focusKeyword: sanitizeString(seo?.focusKeyword, 120) || '',
+      secondaryKeywords: Array.isArray(seo?.secondaryKeywords)
+        ? seo.secondaryKeywords.map(k => sanitizeString(k, 80)).filter(Boolean)
+        : [],
+      schemaType: sanitizeString(seo?.schemaType, 40) || 'WebSite',
+      noIndex: Boolean(seo?.noIndex),
+      noFollow: Boolean(seo?.noFollow),
     },
     updatedAt: doc?.updatedAt ? new Date(doc.updatedAt).toISOString() : null,
   };

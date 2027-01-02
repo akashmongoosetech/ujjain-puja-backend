@@ -1,6 +1,26 @@
 import mongoose from 'mongoose';
 import { TESTIMONIAL_STATUSES } from '../services/homepageRules.js';
 
+const testimonialSeoSchema = new mongoose.Schema(
+  {
+    metaTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    metaDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    canonicalUrl: { type: String, trim: true, default: '', maxlength: 500 },
+    ogTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    ogDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    ogImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    twitterTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    twitterDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    twitterImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    focusKeyword: { type: String, trim: true, default: '', maxlength: 120 },
+    secondaryKeywords: { type: [String], default: [] },
+    schemaType: { type: String, trim: true, default: 'Review', maxlength: 40 },
+    noIndex: { type: Boolean, default: false },
+    noFollow: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
 const testimonialSchema = new mongoose.Schema(
   {
     name: {
@@ -8,6 +28,14 @@ const testimonialSchema = new mongoose.Schema(
       required: [true, 'Name is required.'],
       trim: true,
       maxlength: 100,
+    },
+    slug: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: 120,
+      match: [/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug may contain only lowercase letters, numbers, and hyphens.'],
+      index: true,
     },
     city: {
       type: String,
@@ -80,6 +108,11 @@ const testimonialSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
     displayOrder: {
       type: Number,
       default: 0,
@@ -95,6 +128,7 @@ const testimonialSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+    seo: { type: testimonialSeoSchema, default: () => ({}) },
   },
   {
     timestamps: true,

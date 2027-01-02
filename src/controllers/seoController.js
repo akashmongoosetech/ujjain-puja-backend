@@ -12,6 +12,7 @@ import { isValidSafeSeoUrl, normalizeBaseUrl, normalizeCanonicalUrl } from '../s
 import { inferInternalSeoStatus } from '../services/aeoGeoRules.js';
 import {
   generateBlogRssXml,
+  generateImageSitemapXml,
   generateLlmsFullTxt,
   generateLlmsTxt,
   generateRobotsTxt,
@@ -22,6 +23,11 @@ import {
   resolveSlugRedirect,
   runAdminSeoAudit,
   sanitizeSeoOverrideInput,
+  analyzeEntityKeywordDensity,
+  getKeywordSuggestionsForEntity,
+  validateEntityKeywordStrategy,
+  getAllKeywordClusters,
+  getRelevantKeywordsForType,
 } from '../services/seoService.js';
 import {
   bulkIndexUrls,
@@ -34,8 +40,16 @@ import {
   syncAllWebsiteUrls,
   syncSingleWebsiteUrl,
 } from '../services/seoAutomationService.js';
-import { getProvidersStatus } from '../services/indexingProvidersService.js';
+import { getProvidersStatus, getIndexNowStatus as getIndexNowStatusService, submitUrlsToIndexNow } from '../services/indexingProvidersService.js';
 import { processPendingJobs, retryFailedJobs, retryJobById } from '../services/seoJobQueueService.js';
+import {
+  generatePujaSeo,
+  generateBlogSeo,
+  generateCategorySeo,
+  generateStaticPageSeo,
+  generateHomepageSeo,
+  isAiAvailable,
+} from '../services/ai/seoGenerationService.js';
 
 // ---------------------------------------------------------------------------
 // PUBLIC DISCOVERY & SEO METADATA ENDPOINTS
@@ -72,6 +86,13 @@ export const getLlmsFullTxt = asyncHandler(async (_req, res) => {
 export const getBlogRssXml = asyncHandler(async (_req, res) => {
   const xml = await generateBlogRssXml();
   res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=1800');
+  res.send(xml);
+});
+
+export const getImageSitemapXml = asyncHandler(async (_req, res) => {
+  const xml = await generateImageSitemapXml();
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=1800');
   res.send(xml);
 });
@@ -555,6 +576,37 @@ export const triggerRegenerateSitemap = asyncHandler(async (req, res) => {
   });
 });
 
+export const triggerRegenerateImageSitemap = asyncHandler(async (req, res) => {
+  const xml = await generateImageSitemapXml();
+  const settings = await getOrCreateSeoSettings();
+  settings.lastImageSitemapGeneratedAt = new Date();
+  await settings.save();
+
+  await IndexingHistory.create({
+    actionType: 'SITEMAP_REGENERATE',
+    affectedUrl: `${resolveSiteBaseUrl(settings)}/image-sitemap.xml`,
+    path: '/image-sitemap.xml',
+    provider: 'INTERNAL',
+    operation: 'REGENERATE_IMAGE_SITEMAP',
+    internalStatus: 'SUCCESS',
+    externalStatus: 'NOT_APPLICABLE',
+    providerResponse: `Generated valid image XML sitemap (${xml.length} bytes).`,
+    initiatedBy: 'ADMIN',
+    adminId: req.auth?.id || null,
+  });
+
+  res.json({
+    success: true,
+    message: 'Image XML sitemap regenerated successfully.',
+    data: {
+      bytes: xml.length,
+      urlCount: (xml.match(/<url>/g) || []).length,
+      imageCount: (xml.match(/<image:image>/g) || []).length,
+      generatedAt: settings.lastImageSitemapGeneratedAt.toISOString(),
+    },
+  });
+});
+
 export const triggerSubmitSitemap = asyncHandler(async (req, res) => {
   const { provider } = req.body || {};
   const data = await submitSitemapToProviders({
@@ -594,8 +646,34 @@ export const triggerSyncLlms = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     message: 'llms.txt synchronized successfully.',
-    data: { bytes: txt.length, syncedAt: settings.lastLlmsSyncAt.toISOString() },
+    data: { bytes: txt.length, syncedAt: settings.lastLmsSyncAt.toISOString() },
   });
+});
+
+export const triggerSubmitIndexNow = asyncHandler(async (req, res) => {
+  const { urls, path } = req.body || {};
+
+  let urlsToSubmit = urls;
+  if (!urlsToSubmit && path) {
+    const settings = await getOrCreateSeoSettings();
+    const baseUrl = resolveSiteBaseUrl(settings);
+    urlsToSubmit = [`${baseUrl}${path}`];
+  }
+
+  const result = await submitUrlsToIndexNow({ urls: urlsToSubmit });
+
+  res.json({
+    success: result.ok,
+    message: result.ok
+      ? `IndexNow submission completed: ${result.submittedCount || 0} URL(s) submitted.`
+      : result.error || 'IndexNow submission failed.',
+    data: result,
+  });
+});
+
+export const getIndexNowStatus = asyncHandler(async (_req, res) => {
+  const data = getIndexNowStatusService();
+  res.json({ success: true, data });
 });
 
 export const getAeoGeoStatus = asyncHandler(async (_req, res) => {
@@ -715,4 +793,110 @@ export const triggerBuildSync = asyncHandler(async (req, res) => {
     message: `Build sync completed: ${outcome.syncedCount} URLs synchronized.`,
     data: outcome,
   });
+});
+
+// ---------------------------------------------------------------------------
+// AI-POWERED SEO GENERATION ENDPOINTS (Phase 3)
+// ---------------------------------------------------------------------------
+
+export const generateAiSeoForPuja = asyncHandler(async (req, res) => {
+  if (!isAiAvailable()) {
+    throw badRequest('AI provider not configured. Set GEMINI_API_KEY or OPENAI_API_KEY in environment.');
+  }
+  const { name, slug, category, shortDescription, significance, location, packages, faqs } = req.body || {};
+  if (!name || !slug) {
+    throw badRequest('Puja name and slug are required.');
+  }
+  const result = await generatePujaSeo({ name, slug, category, shortDescription, significance, location, packages, faqs });
+  res.json({ success: true, message: 'AI SEO generated for Puja.', data: result });
+});
+
+export const generateAiSeoForBlog = asyncHandler(async (req, res) => {
+  if (!isAiAvailable()) {
+    throw badRequest('AI provider not configured. Set GEMINI_API_KEY or OPENAI_API_KEY in environment.');
+  }
+  const { title, slug, excerpt, content, category, tags, author } = req.body || {};
+  if (!title || !slug) {
+    throw badRequest('Blog title and slug are required.');
+  }
+  const result = await generateBlogSeo({ title, slug, excerpt, content, category, tags, author });
+  res.json({ success: true, message: 'AI SEO generated for Blog.', data: result });
+});
+
+export const generateAiSeoForCategory = asyncHandler(async (req, res) => {
+  if (!isAiAvailable()) {
+    throw badRequest('AI provider not configured. Set GEMINI_API_KEY or OPENAI_API_KEY in environment.');
+  }
+  const { name, slug, description, pujas } = req.body || {};
+  if (!name || !slug) {
+    throw badRequest('Category name and slug are required.');
+  }
+  const result = await generateCategorySeo({ name, slug, description, pujas });
+  res.json({ success: true, message: 'AI SEO generated for Category.', data: result });
+});
+
+export const generateAiSeoForStaticPage = asyncHandler(async (req, res) => {
+  if (!isAiAvailable()) {
+    throw badRequest('AI provider not configured. Set GEMINI_API_KEY or OPENAI_API_KEY in environment.');
+  }
+  const { path, label, existingContent } = req.body || {};
+  if (!path || !label) {
+    throw badRequest('Page path and label are required.');
+  }
+  const result = await generateStaticPageSeo({ path, label, existingContent });
+  res.json({ success: true, message: 'AI SEO generated for Static Page.', data: result });
+});
+
+export const generateAiSeoForHomepage = asyncHandler(async (req, res) => {
+  if (!isAiAvailable()) {
+    throw badRequest('AI provider not configured. Set GEMINI_API_KEY or OPENAI_API_KEY in environment.');
+  }
+  const { featuredPujas, categories, testimonials, services } = req.body || {};
+  const result = await generateHomepageSeo({ featuredPujas, categories, testimonials, services });
+  res.json({ success: true, message: 'AI SEO generated for Homepage.', data: result });
+});
+
+// ---------------------------------------------------------------------------
+// KEYWORD STRATEGY ENDPOINTS (Phase 5)
+// ---------------------------------------------------------------------------
+
+export const analyzeKeywordDensity = asyncHandler(async (req, res) => {
+  const { entityType, entityId, entityData } = req.body || {};
+  if (!entityType || !entityData) {
+    throw badRequest('entityType and entityData are required.');
+  }
+  const result = await analyzeEntityKeywordDensity(entityType, entityId, entityData);
+  res.json({ success: true, message: 'Keyword density analysis completed.', data: result });
+});
+
+export const getKeywordSuggestions = asyncHandler(async (req, res) => {
+  const { entityType, entityData, existingKeywords } = req.body || {};
+  if (!entityType || !entityData) {
+    throw badRequest('entityType and entityData are required.');
+  }
+  const result = await getKeywordSuggestionsForEntity(entityType, entityData, existingKeywords || []);
+  res.json({ success: true, message: 'Keyword suggestions generated.', data: result });
+});
+
+export const validateKeywordStrategy = asyncHandler(async (req, res) => {
+  const { entityType, entityData } = req.body || {};
+  if (!entityType || !entityData) {
+    throw badRequest('entityType and entityData are required.');
+  }
+  const result = await validateEntityKeywordStrategy(entityType, entityData);
+  res.json({ success: true, message: 'Keyword strategy validation completed.', data: result });
+});
+
+export const getKeywordClusters = asyncHandler(async (_req, res) => {
+  const clusters = await getAllKeywordClusters();
+  res.json({ success: true, message: 'Keyword clusters retrieved.', data: clusters });
+});
+
+export const getRelevantKeywords = asyncHandler(async (req, res) => {
+  const { contentType, customKeywords } = req.body || {};
+  if (!contentType) {
+    throw badRequest('contentType is required.');
+  }
+  const keywords = await getRelevantKeywordsForType(contentType, customKeywords || []);
+  res.json({ success: true, message: 'Relevant keywords retrieved.', data: { contentType, keywords } });
 });

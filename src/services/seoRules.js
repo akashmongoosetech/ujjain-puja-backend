@@ -237,6 +237,71 @@ export function buildSitemapXml(entries = [], baseUrl = DEFAULT_SITE_URL) {
   ].join('\n');
 }
 
+export function buildImageSitemapXml(entries = [], baseUrl = DEFAULT_SITE_URL) {
+  const cleanBase = normalizeBaseUrl(baseUrl);
+  const seen = new Set();
+  const rows = [];
+
+  for (const entry of entries) {
+    if (!entry || entry.noIndex) continue;
+    const pageLoc = entry.loc || entry.path || '';
+    if (!pageLoc) continue;
+
+    let pagePath = pageLoc;
+    try {
+      if (pageLoc.startsWith('http://') || pageLoc.startsWith('https://')) {
+        pagePath = new URL(pageLoc).pathname;
+      }
+    } catch {
+      continue;
+    }
+    if (isPrivateOrExcludedPath(pagePath)) continue;
+
+    const canonicalPageUrl = normalizeCanonicalUrl(pageLoc, cleanBase, pagePath);
+    if (seen.has(canonicalPageUrl)) continue;
+    seen.add(canonicalPageUrl);
+
+    const images = Array.isArray(entry.images) ? entry.images : [];
+    if (images.length === 0) continue;
+
+    const parts = [`  <url>`];
+    parts.push(`    <loc>${escapeXml(canonicalPageUrl)}</loc>`);
+
+    for (const image of images) {
+      if (!image || !image.url) continue;
+      let imageLoc = String(image.url).trim();
+      try {
+        if (!imageLoc.startsWith('http://') && !imageLoc.startsWith('https://')) {
+          imageLoc = new URL(imageLoc, cleanBase).href;
+        }
+      } catch {
+        continue;
+      }
+      if (!isValidSafeSeoUrl(imageLoc, { allowRelative: false })) continue;
+
+      const imageParts = [`    <image:image>`];
+      imageParts.push(`      <image:loc>${escapeXml(imageLoc)}</image:loc>`);
+      if (image.title) imageParts.push(`      <image:title>${escapeXml(String(image.title).trim())}</image:title>`);
+      if (image.caption) imageParts.push(`      <image:caption>${escapeXml(String(image.caption).trim())}</image:caption>`);
+      if (image.geoLocation) imageParts.push(`      <image:geo_location>${escapeXml(String(image.geoLocation).trim())}</image:geo_location>`);
+      if (image.license) imageParts.push(`      <image:license>${escapeXml(String(image.license).trim())}</image:license>`);
+      imageParts.push(`    </image:image>`);
+      parts.push(imageParts.join('\n'));
+    }
+
+    parts.push(`  </url>`);
+    rows.push(parts.join('\n'));
+  }
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...rows,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
 export function buildRobotsTxt({
   baseUrl = DEFAULT_SITE_URL,
   extraRules = '',
@@ -278,7 +343,7 @@ export function buildRobotsTxt({
     lines.push('', '# Additional Rules', cleanExtra);
   }
 
-  lines.push('', `Sitemap: ${cleanBase}/sitemap.xml`, '');
+  lines.push('', `Sitemap: ${cleanBase}/sitemap.xml`, `Sitemap: ${cleanBase}/image-sitemap.xml`, '');
   return lines.join('\n');
 }
 
@@ -588,5 +653,322 @@ export function runInternalSeoAuditChecks({
         'Search Console impressions, clicks, indexing coverage, and Core Web Vitals require external account verification and are not simulated here.',
     },
     issues,
+  };
+}
+
+/**
+ * Keyword strategy utilities for SEO/AEO/GEO optimization
+ */
+
+// Common spiritual/Ujjain-specific keyword clusters for content optimization
+export const SPIRITUAL_KEYWORD_CLUSTERS = {
+  ujjain: [
+    'ujjain', 'ujjayini', 'mahakal', 'mahakaleshwar', 'shipra', 'kshipra',
+    'simhastha', 'kumbh mela', 'jyotirlinga', 'bhasma aarti', 'sawari'
+  ],
+  puja_rituals: [
+    'puja', 'pooja', 'havan', 'homam', 'abhishek', 'rudrabhishek',
+    'aarti', 'mantra', 'vidhi', 'samagri', 'dakshina', 'pandit', 'priest',
+    'vedic', 'ritual', 'worship', 'devotion', 'sankalpa'
+  ],
+  dosha_remedies: [
+    'dosh nivaran', 'kaal sarp', 'mangal dosh', 'pitra dosh', 'graha dosh',
+    'shani dosh', 'rahua ketu', 'navgraha', 'shanti puja', 'peace remedy'
+  ],
+  pilgrimage_travel: [
+    'pilgrimage', 'yatra', 'darshan', 'temple tour', 'spiritual journey',
+    'taxi', 'cab', 'transport', 'booking', 'travel', 'package'
+  ],
+  kundli_astrology: [
+    'kundli', 'janam kundli', 'birth chart', 'horoscope', 'jyotish',
+    'vedic astrology', 'nakshatra', 'rashi', 'planetary positions',
+    'dasha', 'transit', 'prediction'
+  ],
+  temples_sites: [
+    'mahakaleshwar temple', 'kal bhairav', 'harsiddhi', 'chaubis khamba',
+    'gopal mandir', 'siddhwat', 'mangalnath', 'bade ganesh', 'nalkheda',
+    'omkareshwar', 'bhopal temples', 'indore temples'
+  ]
+};
+
+/**
+ * Analyze keyword density in content
+ * @param {string} content - Text content to analyze
+ * @param {string[]} targetKeywords - Keywords to check density for
+ * @returns {object} Density analysis results
+ */
+export function analyzeKeywordDensity(content = '', targetKeywords = []) {
+  const words = String(content).toLowerCase().match(/\b[\w'-]+\b/g) || [];
+  const totalWords = words.length;
+
+  if (totalWords === 0) {
+    return {
+      totalWords: 0,
+      keywordDensity: {},
+      recommendations: ['Add content to enable keyword analysis'],
+    };
+  }
+
+  const keywordDensity = {};
+  const foundKeywords = [];
+
+  for (const keyword of targetKeywords) {
+    const cleanKw = String(keyword).toLowerCase().trim();
+    if (!cleanKw) continue;
+
+    // Count occurrences (supporting multi-word phrases)
+    const kwWords = cleanKw.split(/\s+/);
+    let count = 0;
+
+    if (kwWords.length === 1) {
+      // Single word - count exact matches
+      for (const word of words) {
+        if (word === cleanKw) count++;
+      }
+    } else {
+      // Multi-word phrase - search in content
+      const regex = new RegExp(cleanKw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      const matches = String(content).toLowerCase().match(regex);
+      count = matches ? matches.length : 0;
+    }
+
+    const density = totalWords > 0 ? ((count / totalWords) * 100).toFixed(2) : 0;
+    keywordDensity[cleanKw] = {
+      count,
+      density: parseFloat(density),
+      optimal: density >= 0.5 && density <= 2.5, // 0.5%-2.5% is generally optimal
+      status: density < 0.5 ? 'underused' : density > 2.5 ? 'overused' : 'optimal',
+    };
+
+    if (count > 0) foundKeywords.push(cleanKw);
+  }
+
+  return {
+    totalWords,
+    keywordDensity,
+    foundKeywords,
+    missingKeywords: targetKeywords.filter(k => !foundKeywords.includes(k.toLowerCase().trim())),
+    recommendations: generateKeywordRecommendations(keywordDensity, targetKeywords),
+  };
+}
+
+/**
+ * Generate keyword optimization recommendations
+ * @param {object} keywordDensity - Result from analyzeKeywordDensity
+ * @param {string[]} targetKeywords - All target keywords
+ * @returns {string[]} Recommendations
+ */
+function generateKeywordRecommendations(keywordDensity, targetKeywords) {
+  const recommendations = [];
+
+  for (const [kw, data] of Object.entries(keywordDensity)) {
+    if (data.status === 'underused') {
+      recommendations.push(`"${kw}" appears ${data.count} time(s) (${data.density}%) - consider adding more naturally`);
+    } else if (data.status === 'overused') {
+      recommendations.push(`"${kw}" appears ${data.count} time(s) (${data.density}%) - may be over-optimized, consider reducing`);
+    }
+  }
+
+  const missing = targetKeywords.filter(k => !keywordDensity[k.toLowerCase().trim()]?.count);
+  if (missing.length > 0) {
+    recommendations.push(`Missing target keywords: ${missing.join(', ')} - consider incorporating naturally`);
+  }
+
+  if (recommendations.length === 0) {
+    recommendations.push('Keyword density looks good for all target keywords');
+  }
+
+  return recommendations;
+}
+
+/**
+ * Extract keyword suggestions from content using simple frequency analysis
+ * @param {string} content - Content to analyze
+ * @param {number} minLength - Minimum keyword length
+ * @param {number} topN - Number of top keywords to return
+ * @returns {string[]} Suggested keywords
+ */
+export function extractKeywordSuggestions(content = '', minLength = 3, topN = 10) {
+  const words = String(content)
+    .toLowerCase()
+    .replace(/[.,!?;:"'()[\]{}]/g, '')
+    .match(/\b[\w'-]{3,}\b/g) || [];
+
+  // Filter out common stop words
+  const stopWords = new Set([
+    'the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'can', 'had', 'her', 'was', 'one', 'our',
+    'out', 'day', 'get', 'has', 'him', 'his', 'how', 'its', 'may', 'new', 'now', 'old', 'see', 'two',
+    'who', 'boy', 'did', 'man', 'men', 'put', 'say', 'she', 'too', 'use', 'way', 'will', 'with', 'your',
+    'this', 'that', 'have', 'from', 'they', 'been', 'were', 'said', 'each', 'which', 'their', 'time',
+    'will', 'about', 'would', 'there', 'could', 'other', 'than', 'first', 'what', 'also', 'after',
+    'back', 'into', 'just', 'like', 'over', 'think', 'know', 'take', 'come', 'want', 'look', 'find',
+    'give', 'tell', 'work', 'call', 'try', 'ask', 'need', 'feel', 'become', 'leave', 'include',
+    'continue', 'set', 'learn', 'change', 'lead', 'understand', 'watch', 'follow', 'stop', 'create',
+    'speak', 'read', 'spend', 'grow', 'open', 'walk', 'win', 'teach', 'offer', 'remember', 'love',
+    'consider', 'appear', 'buy', 'wait', 'serve', 'die', 'send', 'expect', 'build', 'stay', 'fall',
+    'cut', 'reach', 'kill', 'remain', 'suggest', 'raise', 'pass', 'sell', 'require', 'report', 'decide',
+    'pull', 'casa', 'puja', 'pooja', 'in', 'on', 'at', 'to', 'of', 'a', 'an', 'is', 'or', 'as', 'by',
+    'for', 'with', 'about', 'against', 'between', 'into', 'through', 'during', 'before', 'after',
+    'above', 'below', 'from', 'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 'again',
+    'further', 'then', 'once', 'here', 'there', 'when', 'where', 'why', 'how', 'all', 'each', 'few',
+    'more', 'most', 'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so', 'than',
+    'too', 'very', 'can', 'will', 'just', 'don', 'should', 'now', 've', 're', 'll', 'd', 'm', 's', 't'
+  ]);
+
+  const filtered = words.filter(w => w.length >= minLength && !stopWords.has(w));
+
+  // Count frequencies
+  const freq = {};
+  for (const w of filtered) {
+    freq[w] = (freq[w] || 0) + 1;
+  }
+
+  // Sort by frequency
+  return Object.entries(freq)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, topN)
+    .map(([word]) => word);
+}
+
+/**
+ * Get relevant keyword clusters for a given content type
+ * @param {string} contentType - Type of content (puja, blog, testimonial, gallery, category)
+ * @param {string[]} customKeywords - Additional custom keywords
+ * @returns {string[]} Combined relevant keywords
+ */
+export function getRelevantKeywordClusters(contentType, customKeywords = []) {
+  const clusters = [];
+
+  switch (contentType) {
+    case 'puja':
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.ujjain);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.puja_rituals);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.dosha_remedies);
+      break;
+    case 'blog':
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.ujjain);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.puja_rituals);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.temples_sites);
+      break;
+    case 'testimonial':
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.pilgrimage_travel);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.puja_rituals);
+      break;
+    case 'gallery':
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.temples_sites);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.ujjain);
+      break;
+    case 'category':
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.dosha_remedies);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.puja_rituals);
+      break;
+    case 'kundli':
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.kundli_astrology);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.ujjain);
+      break;
+    case 'taxi':
+    case 'cab':
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.pilgrimage_travel);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.temples_sites);
+      break;
+    default:
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.ujjain);
+      clusters.push(...SPIRITUAL_KEYWORD_CLUSTERS.puja_rituals);
+  }
+
+  // Add custom keywords and deduplicate
+  const allKeywords = [...new Set([...clusters, ...customKeywords.map(k => k.toLowerCase().trim())])];
+  return allKeywords;
+}
+
+/**
+ * Generate AI-powered keyword suggestions for content
+ * @param {string} content - Existing content
+ * @param {string} contentType - Content type for context
+ * @param {string[]} existingKeywords - Already used keywords
+ * @returns {object} Suggestions with focus and secondary keywords
+ */
+export function generateKeywordSuggestions(content = '', contentType = 'page', existingKeywords = []) {
+  const extracted = extractKeywordSuggestions(content, 4, 15);
+  const relevant = getRelevantKeywordClusters(contentType, existingKeywords);
+
+  // Filter out existing keywords
+  const existingLower = new Set(existingKeywords.map(k => k.toLowerCase().trim()));
+  const newKeywords = extracted.filter(k => !existingLower.has(k.toLowerCase()));
+
+  // Combine with relevant clusters, prioritize extracted from content
+  const combined = [...new Set([...newKeywords.slice(0, 8), ...relevant.slice(0, 12)])];
+
+  // Select focus keyword (first from combined that's not in existing)
+  let focusKeyword = '';
+  for (const kw of combined) {
+    if (!existingLower.has(kw) && kw.length >= 3) {
+      focusKeyword = kw;
+      break;
+    }
+  }
+
+  // Select secondary keywords (next 5)
+  const secondaryKeywords = combined
+    .filter(k => k !== focusKeyword && !existingLower.has(k))
+    .slice(0, 5);
+
+  return {
+    focusKeyword,
+    secondaryKeywords,
+    allSuggestions: combined,
+    extractedFromContent: extracted,
+    relevantClusters: relevant,
+  };
+}
+
+/**
+ * Validate keyword strategy for a page/entity
+ * @param {object} seoData - SEO data object
+ * @param {string} contentType - Content type
+ * @param {string} mainContent - Main content body
+ * @returns {object} Validation results
+ */
+export function validateKeywordStrategy(seoData = {}, contentType = 'page', mainContent = '') {
+  const focusKeyword = seoData.focusKeyword || '';
+  const secondaryKeywords = seoData.secondaryKeywords || [];
+
+  const issues = [];
+  const warnings = [];
+
+  if (!focusKeyword) {
+    issues.push('Focus keyword is required for optimal SEO');
+  } else if (focusKeyword.length < 3) {
+    warnings.push('Focus keyword should be at least 3 characters');
+  } else if (focusKeyword.length > 50) {
+    warnings.push('Focus keyword is very long (over 50 chars) - consider shortening');
+  }
+
+  if (secondaryKeywords.length === 0) {
+    warnings.push('Consider adding 2-5 secondary keywords for broader coverage');
+  } else if (secondaryKeywords.length > 10) {
+    warnings.push('Too many secondary keywords (over 10) - focus on top 5');
+  }
+
+  // Check for keyword stuffing in secondary keywords
+  for (const kw of secondaryKeywords) {
+    if (kw.toLowerCase() === focusKeyword.toLowerCase()) {
+      warnings.push(`Secondary keyword "${kw}" duplicates focus keyword`);
+    }
+  }
+
+  // Analyze density in main content if provided
+  let densityAnalysis = null;
+  if (mainContent && (focusKeyword || secondaryKeywords.length > 0)) {
+    const targetKeywords = [focusKeyword, ...secondaryKeywords].filter(Boolean);
+    densityAnalysis = analyzeKeywordDensity(mainContent, targetKeywords);
+  }
+
+  return {
+    isValid: issues.length === 0,
+    issues,
+    warnings,
+    densityAnalysis,
+    suggestions: generateKeywordSuggestions(mainContent, contentType, [focusKeyword, ...secondaryKeywords].filter(Boolean)),
   };
 }

@@ -77,6 +77,7 @@ const seoSettingSchema = new mongoose.Schema(
       maxJobRetries: { type: Number, default: 3, min: 0, max: 10 },
     },
     lastSitemapGeneratedAt: { type: Date, default: null },
+    lastImageSitemapGeneratedAt: { type: Date, default: null },
     lastFullSyncAt: { type: Date, default: null },
     lastFullAuditAt: { type: Date, default: null },
     lastIndexingSubmittedAt: { type: Date, default: null },

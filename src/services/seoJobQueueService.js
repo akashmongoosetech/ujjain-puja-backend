@@ -1,7 +1,9 @@
 import { IndexingJob } from '../models/IndexingJob.js';
+import { WebsiteUrl } from '../models/WebsiteUrl.js';
 import { env } from '../config/env.js';
 import { calculateNextRetryDelayMs } from './aeoGeoRules.js';
-import { generateLlmsTxt, generateSitemapXml, getOrCreateSeoSettings } from './seoService.js';
+import { generateLlmsTxt, generateSitemapXml, getOrCreateSeoSettings, resolveSiteBaseUrl } from './seoService.js';
+import { submitUrlsToIndexNow } from './indexingProvidersService.js';
 
 let workerTimer = null;
 let isDraining = false;
@@ -99,6 +101,44 @@ async function executeJob(job) {
         adminId: job.adminId,
       });
       return `GSC Inspect: ${res.result.externalStatus}.`;
+    }
+    case 'SUBMIT_INDEXNOW': {
+      // Get URLs to submit - either specific path or all published URLs
+      let urlsToSubmit = [];
+
+      if (payload.affectedPath) {
+        // Submit specific path
+        const baseUrl = resolveSiteBaseUrl(await getOrCreateSeoSettings());
+        const fullUrl = `${baseUrl}${payload.affectedPath}`;
+        urlsToSubmit = [fullUrl];
+      } else {
+        // Submit all published URLs from WebsiteUrl registry
+        const records = await WebsiteUrl.find({
+          contentStatus: 'PUBLISHED',
+          noIndex: { $ne: true },
+          includeInSitemap: { $ne: false },
+        }).select('url').lean();
+
+        urlsToSubmit = records.map(r => r.url).filter(Boolean);
+      }
+
+      if (urlsToSubmit.length === 0) {
+        return 'No URLs to submit to IndexNow.';
+      }
+
+      // IndexNow recommends batches of up to 10,000 URLs, but we'll do smaller batches
+      const batchSize = 1000;
+      let totalSubmitted = 0;
+
+      for (let i = 0; i < urlsToSubmit.length; i += batchSize) {
+        const batch = urlsToSubmit.slice(i, i + batchSize);
+        const result = await submitUrlsToIndexNow({ urls: batch });
+        if (result.ok) {
+          totalSubmitted += result.submittedCount || batch.length;
+        }
+      }
+
+      return `IndexNow submission completed: ${totalSubmitted} URL(s) submitted.`;
     }
     case 'RUN_AUDIT': {
       const audit = await automation.runPersistentWebsiteAudit({

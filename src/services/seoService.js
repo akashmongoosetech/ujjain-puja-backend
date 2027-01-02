@@ -3,11 +3,15 @@ import { Category } from '../models/Category.js';
 import { SlugRedirect } from '../models/SlugRedirect.js';
 import { Puja } from '../models/Puja.js';
 import { Blog } from '../models/Blog.js';
+import { GalleryItem } from '../models/GalleryItem.js';
+import { GalleryCategory } from '../models/GalleryCategory.js';
+import { Testimonial } from '../models/Testimonial.js';
 import { env } from '../config/env.js';
 import {
   DEFAULT_SITE_URL,
   STATIC_INDEXABLE_ROUTES,
   buildBlogRssXml,
+  buildImageSitemapXml,
   buildLlmsTxt,
   buildRobotsTxt,
   buildSitemapXml,
@@ -16,6 +20,12 @@ import {
   normalizeCanonicalUrl,
   normalizeRoutePath,
   runInternalSeoAuditChecks,
+  analyzeKeywordDensity,
+  extractKeywordSuggestions,
+  generateKeywordSuggestions,
+  getRelevantKeywordClusters,
+  validateKeywordStrategy,
+  SPIRITUAL_KEYWORD_CLUSTERS,
 } from './seoRules.js';
 import { sanitizePlainText, normalizeCommaList } from '../utils/htmlSanitizer.js';
 
@@ -206,6 +216,113 @@ export async function generateBlogRssXml() {
   });
 }
 
+export async function generateImageSitemapXml() {
+  const [settings, pujas, galleries, galleryCategories, testimonials] = await Promise.all([
+    getOrCreateSeoSettings(),
+    Puja.find({ isActive: { $ne: false } }).select('slug updatedAt seo isActive image imageAlt name').lean(),
+    GalleryItem.find({ isActive: true }).select('slug updatedAt title description altText url thumbnailUrl category isFeatured').populate('category', 'name slug isActive').lean(),
+    GalleryCategory.find({ isActive: { $ne: false } }).select('slug updatedAt seo name description image imageAlt').lean(),
+    Testimonial.find({ status: 'APPROVED', isActive: { $ne: false } }).select('slug updatedAt name content profileImageUrl seo').lean(),
+  ]);
+
+  const baseUrl = resolveSiteBaseUrl(settings);
+  const entries = [];
+
+  for (const puja of pujas) {
+    if (!puja.slug || puja.seo?.noIndex) continue;
+    const images = [];
+    if (puja.image) {
+      images.push({
+        url: puja.image,
+        title: puja.name,
+        caption: puja.imageAlt || puja.shortDescription || '',
+        geoLocation: 'Ujjain, Madhya Pradesh, India',
+      });
+    }
+    if (images.length > 0) {
+      entries.push({
+        loc: `/pujas/${encodeURIComponent(puja.slug)}`,
+        lastmod: puja.updatedAt,
+        images,
+        noIndex: Boolean(puja.seo?.noIndex),
+      });
+    }
+  }
+
+  for (const gallery of galleries) {
+    if (!gallery.url) continue;
+    if (gallery.category && (!gallery.category.isActive || !gallery.category.slug)) continue;
+    const images = [];
+    if (gallery.url) {
+      images.push({
+        url: gallery.url,
+        title: gallery.title,
+        caption: gallery.description || gallery.altText || '',
+        geoLocation: 'Ujjain, Madhya Pradesh, India',
+      });
+    }
+    if (gallery.thumbnailUrl && gallery.thumbnailUrl !== gallery.url) {
+      images.push({
+        url: gallery.thumbnailUrl,
+        title: `${gallery.title} (Thumbnail)`,
+        caption: gallery.altText || '',
+        geoLocation: 'Ujjain, Madhya Pradesh, India',
+      });
+    }
+    if (images.length > 0) {
+      entries.push({
+        loc: `/gallery`,
+        lastmod: gallery.updatedAt,
+        images,
+        noIndex: false,
+      });
+    }
+  }
+
+  for (const gc of galleryCategories) {
+    if (!gc.slug || gc.seo?.noIndex) continue;
+    const images = [];
+    if (gc.image) {
+      images.push({
+        url: gc.image,
+        title: gc.name,
+        caption: gc.imageAlt || gc.description || '',
+        geoLocation: 'Ujjain, Madhya Pradesh, India',
+      });
+    }
+    if (images.length > 0) {
+      entries.push({
+        loc: `/gallery-categories/${encodeURIComponent(gc.slug)}`,
+        lastmod: gc.updatedAt,
+        images,
+        noIndex: Boolean(gc.seo?.noIndex),
+      });
+    }
+  }
+
+  for (const testimonial of testimonials) {
+    if (!testimonial.profileImageUrl) continue;
+    if (testimonial.seo?.noIndex) continue;
+    const images = [];
+    images.push({
+      url: testimonial.profileImageUrl,
+      title: `${testimonial.name} - Testimonial`,
+      caption: testimonial.content?.substring(0, 200) || '',
+      geoLocation: testimonial.city ? `${testimonial.city}, ${testimonial.state}, India` : 'Ujjain, Madhya Pradesh, India',
+    });
+    if (images.length > 0) {
+      entries.push({
+        loc: `/testimonials/${encodeURIComponent(testimonial.slug || testimonial._id.toString())}`,
+        lastmod: testimonial.updatedAt,
+        images,
+        noIndex: Boolean(testimonial.seo?.noIndex),
+      });
+    }
+  }
+
+  return buildImageSitemapXml(entries, baseUrl);
+}
+
 export async function recordSlugRedirect({ entityType, oldSlug, newSlug, targetPath, adminId = null }) {
   const cleanOld = String(oldSlug || '').trim().toLowerCase();
   const cleanNew = String(newSlug || '').trim().toLowerCase();
@@ -294,4 +411,34 @@ export async function runAdminSeoAudit() {
       redirectsCount,
     },
   };
+}
+
+/**
+ * Keyword strategy service functions
+ */
+
+export async function analyzeEntityKeywordDensity(entityType, entityId, entityData) {
+  const content = entityData.description || entityData.content || entityData.shortDescription || entityData.overview || '';
+  const focusKeyword = entityData.seo?.focusKeyword || '';
+  const secondaryKeywords = entityData.seo?.secondaryKeywords || [];
+
+  return analyzeKeywordDensity(content, [focusKeyword, ...secondaryKeywords].filter(Boolean));
+}
+
+export async function getKeywordSuggestionsForEntity(entityType, entityData, existingKeywords = []) {
+  const content = entityData.description || entityData.content || entityData.shortDescription || entityData.overview || '';
+  return generateKeywordSuggestions(content, entityType, existingKeywords);
+}
+
+export async function validateEntityKeywordStrategy(entityType, entityData) {
+  const content = entityData.description || entityData.content || entityData.shortDescription || entityData.overview || '';
+  return validateKeywordStrategy(entityData.seo || {}, entityType, content);
+}
+
+export async function getAllKeywordClusters() {
+  return SPIRITUAL_KEYWORD_CLUSTERS;
+}
+
+export async function getRelevantKeywordsForType(contentType, customKeywords = []) {
+  return getRelevantKeywordClusters(contentType, customKeywords);
 }
